@@ -1,0 +1,1 @@
+# Integration views (NCM, etc.)

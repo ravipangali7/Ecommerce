@@ -1,0 +1,25 @@
+# A TO Z storefront — Apache / LiteSpeed (cPanel) document root
+# Vite copies this file from public/ → dist/ on build. Deploy dist/.htaccess with the site.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # ---------------------------------------------------------------------------
+  # Reverse-proxy /api/* to Django API on api subdomain (NCM webhooks, etc.)
+  # Requires: mod_proxy, mod_proxy_http (+ SSL proxy to https upstream if needed)
+  # ---------------------------------------------------------------------------
+  <IfModule mod_proxy.c>
+    RewriteCond %{REQUEST_URI} ^/api/
+    RewriteRule ^api/(.*)$ https://api.atozmobilenp.com/api/$1 [P,QSA,L]
+  </IfModule>
+
+  # ---------------------------------------------------------------------------
+  # SPA: send non-files to index.html (do not catch /api when proxy is absent)
+  # ---------------------------------------------------------------------------
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
