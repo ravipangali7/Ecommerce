@@ -10,6 +10,9 @@ from django.http import HttpRequest
 
 from core.models import (
     Banner,
+    Booking,
+    BookingType,
+    FeatureSetting,
     BlogCategory,
     BlogPost,
     Brand,
@@ -48,6 +51,76 @@ def _money(v: Decimal | int | float | None) -> str:
         return "0.00"
     d = v if isinstance(v, Decimal) else Decimal(str(v))
     return format(d.quantize(Decimal("0.01")), "f")
+
+
+COLOR_JSON_KEYS: frozenset[str] = frozenset(
+    {
+        "primary",
+        "primaryHover",
+        "primaryLight",
+        "primaryDark",
+        "secondary",
+        "secondaryLight",
+        "accent",
+        "accentLight",
+        "white",
+        "gray50",
+        "gray100",
+        "gray200",
+        "gray300",
+        "gray400",
+        "gray500",
+        "gray600",
+        "gray700",
+        "gray800",
+        "gray900",
+        "black",
+        "success",
+        "successLight",
+        "freeGiftBannerGradient",
+        "warning",
+        "warningLight",
+        "error",
+        "errorLight",
+        "info",
+        "infoLight",
+        "bgPage",
+        "bgCard",
+        "bgAdminPage",
+        "bgAdminSidebar",
+        "bgAdminHeader",
+        "textPrimary",
+        "textSecondary",
+        "textMuted",
+        "textInverse",
+        "textLink",
+        "border",
+        "borderFocus",
+        "overlay",
+        "overlayLight",
+        "mobileBottomBar",
+        "mobileNavActive",
+        "mobileNavInactive",
+    }
+)
+
+
+def sanitize_color_json(raw: Any) -> dict[str, str]:
+    if not isinstance(raw, dict):
+        return {}
+    out: dict[str, str] = {}
+    for key, value in raw.items():
+        if key not in COLOR_JSON_KEYS or value is None:
+            continue
+        text = str(value).strip()
+        if text:
+            out[key] = text[:240]
+    return out
+
+
+def setting_color_json(s: Setting) -> dict[str, str]:
+    stored = s.color_json if isinstance(s.color_json, dict) else {}
+    return sanitize_color_json(stored)
 
 
 def _abs_media(request: HttpRequest, f) -> str | None:
@@ -97,6 +170,7 @@ def setting_public_dict(request: HttpRequest, s: Setting) -> dict[str, Any]:
         "perOrderPoint": s.per_order_point,
         "applyShareLink": s.apply_share_link or "",
         "freeShippingAbove": _money(s.free_shipping_above),
+        "colorJson": setting_color_json(s),
     }
 
 
@@ -106,8 +180,18 @@ def setting_admin_dict(request: HttpRequest, s: Setting) -> dict[str, Any]:
     d["emailUsername"] = s.email_username or ""
     d["emailPassword"] = s.email_password or ""
     d["emailFromEmail"] = s.email_from_email or ""
-    d["emailFromName"] = s.email_from_name or ""
+    d["emailFromName"] = s.email_from_email or ""
     return d
+
+
+def feature_setting_dict(fs: FeatureSetting) -> dict[str, Any]:
+    return {
+        "id": fs.id,
+        "modelName": fs.model_name,
+        "label": (fs.label or "").strip(),
+        "isActive": fs.is_active,
+        "inNavbar": fs.in_navbar,
+    }
 
 
 def category_dict(request: HttpRequest, c: Category, products_count: int = 0) -> dict[str, Any]:
@@ -384,6 +468,48 @@ def faq_admin_dict(request: HttpRequest, faq: FaqEntry) -> dict[str, Any]:
         "answer": faq.answer,
         "position": faq.position,
         "isActive": bool(faq.is_active),
+    }
+
+
+def booking_type_admin_dict(bt: BookingType) -> dict[str, Any]:
+    return {
+        "id": bt.id,
+        "name": bt.name,
+    }
+
+
+def booking_customer_dict(booking: Booking) -> dict[str, Any]:
+    bt = booking.booking_type
+    return {
+        "id": booking.id,
+        "name": booking.name,
+        "email": booking.email,
+        "date": booking.date.isoformat() if booking.date else "",
+        "time": booking.time.strftime("%H:%M") if booking.time else "",
+        "status": booking.status,
+        "rejectReason": (booking.reject_reason or "") if booking.status == "rejected" else "",
+        "bookingTypeId": booking.booking_type_id,
+        "bookingTypeName": bt.name if bt else "",
+        "createdAt": booking.created_at.isoformat() if booking.created_at else "",
+    }
+
+
+def booking_admin_dict(booking: Booking) -> dict[str, Any]:
+    bt = booking.booking_type
+    user = booking.user
+    return {
+        "id": booking.id,
+        "userId": booking.user_id,
+        "userEmail": user.email if user else "",
+        "name": booking.name,
+        "email": booking.email,
+        "date": booking.date.isoformat() if booking.date else "",
+        "time": booking.time.strftime("%H:%M") if booking.time else "",
+        "status": booking.status,
+        "rejectReason": booking.reject_reason or "",
+        "bookingTypeId": booking.booking_type_id,
+        "bookingTypeName": bt.name if bt else "",
+        "createdAt": booking.created_at.isoformat() if booking.created_at else "",
     }
 
 

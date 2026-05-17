@@ -221,7 +221,7 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           </div>
         )}
         <Link to={`/product/${product.slug}`}>
-          <h3 className="text-sm font-medium line-clamp-2 mb-2 transition-colors hover:text-sky-500" style={{ color: colors.textPrimary }}>
+          <h3 className="text-sm font-medium line-clamp-2 mb-2 transition-colors hover:text-pink-500" style={{ color: colors.textPrimary }}>
             {product.name}
           </h3>
         </Link>

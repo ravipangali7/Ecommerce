@@ -135,8 +135,8 @@ export const subscribers = [
 ];
 
 export const locations = [
-  { id: 1, name: 'ATOZ Mobile - Thamel', location: 'Thamel, Kathmandu', contact: '01-4234567', time: '10:00 AM - 8:00 PM', inValley: true },
-  { id: 2, name: 'ATOZ Mobile - Pokhara', location: 'Lakeside, Pokhara', contact: '061-523456', time: '10:00 AM - 7:00 PM', inValley: false },
+  { id: 1, name: 'Ecommerce Mobile - Thamel', location: 'Thamel, Kathmandu', contact: '01-4234567', time: '10:00 AM - 8:00 PM', inValley: true },
+  { id: 2, name: 'Ecommerce Mobile - Pokhara', location: 'Lakeside, Pokhara', contact: '061-523456', time: '10:00 AM - 7:00 PM', inValley: false },
 ];
 
 export const preBookings = [

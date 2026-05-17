@@ -34,7 +34,7 @@ from core.views.admin.admin_list_query import AdminListParams, build_list_payloa
 
 class CoreBusinessLogicTests(TestCase):
     def setUp(self):
-        self.setting = Setting.objects.create(site_name="ATOZ", balance=1000, per_order_point=10)
+        self.setting = Setting.objects.create(site_name="Ecommerce", balance=1000, per_order_point=10)
         self.customer = User.objects.create_user(
             email="customer@example.com",
             username="customer",

@@ -52,7 +52,7 @@ def _setting() -> Setting:
     s = Setting.objects.first()
     if s:
         return s
-    return Setting.objects.create(site_name="ATOZ Store")
+    return Setting.objects.create(site_name="Ecommerce Store")
 
 
 def _otp_hash(raw: str) -> str:

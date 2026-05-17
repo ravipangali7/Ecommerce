@@ -701,7 +701,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='setting',
             name='site_name',
-            field=models.CharField(default='ATOZ Store', max_length=200),
+            field=models.CharField(default='Ecommerce Store', max_length=200),
         ),
         migrations.AlterField(
             model_name='setting',

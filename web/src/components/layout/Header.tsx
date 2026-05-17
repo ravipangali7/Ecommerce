@@ -13,8 +13,10 @@ import {
   FALLBACK_SITE_NAME,
   type StorefrontPublicSettings,
 } from "@/lib/storefrontSettings";
+import { useFeatureSettings } from "@/lib/featureSettings";
 
 type CategoryNav = { id: number; name: string; slug: string; featured?: boolean };
+
 type HeaderPage = { id: number; title: string; slug: string };
 type ProductSuggestRow = { id: number; name: string; slug: string };
 
@@ -57,7 +59,7 @@ function ProductSearchSuggestions({
         <li key={p.id} role="option">
           <Link
             to={`/product/${p.slug}`}
-            className="block px-3 py-2.5 text-sm transition-colors hover:bg-slate-50 truncate"
+            className="block px-3 py-2.5 text-sm transition-colors hover:bg-pink-50 truncate"
             style={{ color: colors.textPrimary }}
             onMouseDown={e => e.preventDefault()}
             onClick={onNavigate}
@@ -192,6 +194,8 @@ const Header = () => {
 
   const navCats = categories.filter(c => c.featured === true);
 
+  const { storefrontNavLinks } = useFeatureSettings();
+
   const submitSearch = () => {
     const term = q.trim();
     if (term) navigate(`/search?q=${encodeURIComponent(term)}`);
@@ -208,7 +212,7 @@ const Header = () => {
     <>
       <header className="sticky top-0 z-50 h-16 shadow-premium" style={{ backgroundColor: colors.white, borderBottom: `1px solid ${colors.border}` }}>
         <div className="max-w-[1280px] mx-auto px-4 h-full flex items-center justify-between gap-4">
-          <button type="button" className="md:hidden p-2 rounded-xl transition-colors hover:bg-slate-100" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          <button type="button" className="md:hidden p-2 rounded-xl transition-colors hover:bg-pink-100" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
           </button>
 
@@ -251,7 +255,7 @@ const Header = () => {
             {q.length > 0 && (
               <button
                 type="button"
-                className="absolute right-11 top-0 z-[2] h-10 w-9 flex items-center justify-center rounded-lg transition-colors hover:bg-slate-100"
+                className="absolute right-11 top-0 z-[2] h-10 w-9 flex items-center justify-center rounded-lg transition-colors hover:bg-pink-100"
                 style={{ color: colors.textSecondary }}
                 aria-label="Clear search"
                 onMouseDown={e => e.preventDefault()}
@@ -282,12 +286,12 @@ const Header = () => {
           </form>
 
           <div className="flex items-center gap-1 md:gap-2">
-            <button type="button" className="md:hidden p-2.5 rounded-xl transition-colors hover:bg-slate-100" onClick={() => setSearchOpen(!searchOpen)}>
+            <button type="button" className="md:hidden p-2.5 rounded-xl transition-colors hover:bg-pink-100" onClick={() => setSearchOpen(!searchOpen)}>
               <Search size={20} strokeWidth={1.5} style={{ color: colors.textPrimary }} />
             </button>
             <Link
               to="/account/wishlist"
-              className="hidden md:flex relative p-2.5 rounded-xl transition-all duration-200 hover:bg-slate-100 hover:scale-105"
+              className="hidden md:flex relative p-2.5 rounded-xl transition-all duration-200 hover:bg-pink-100 hover:scale-105"
               aria-label="Wishlist"
             >
               <Heart size={20} strokeWidth={1.5} style={{ color: colors.textPrimary }} />
@@ -300,7 +304,7 @@ const Header = () => {
                 </span>
               )}
             </Link>
-            <Link to="/cart" className="relative p-2.5 rounded-xl transition-all duration-200 hover:bg-slate-100 hover:scale-105" aria-label="Cart">
+            <Link to="/cart" className="relative p-2.5 rounded-xl transition-all duration-200 hover:bg-pink-100 hover:scale-105" aria-label="Cart">
               <ShoppingBag size={20} strokeWidth={1.5} style={{ color: colors.textPrimary }} />
               {cartCount > 0 && (
                 <span
@@ -311,7 +315,7 @@ const Header = () => {
                 </span>
               )}
             </Link>
-            <Link to="/account" className="hidden md:flex p-2.5 rounded-xl transition-all duration-200 hover:bg-slate-100 hover:scale-105" aria-label="Account">
+            <Link to="/account" className="hidden md:flex p-2.5 rounded-xl transition-all duration-200 hover:bg-pink-100 hover:scale-105" aria-label="Account">
               <User size={20} strokeWidth={1.5} style={{ color: colors.textPrimary }} />
             </Link>
           </div>
@@ -320,7 +324,7 @@ const Header = () => {
 
       {searchOpen && (
         <div className="fixed inset-0 z-[60] p-4 pt-20 animate-fade-in-up" style={{ backgroundColor: colors.white }}>
-          <button type="button" className="absolute top-4 right-4 p-2 rounded-xl hover:bg-slate-100" onClick={() => setSearchOpen(false)}>
+          <button type="button" className="absolute top-4 right-4 p-2 rounded-xl hover:bg-pink-100" onClick={() => setSearchOpen(false)}>
             <X size={22} strokeWidth={1.5} />
           </button>
           <div className="relative">
@@ -352,7 +356,7 @@ const Header = () => {
                 {q.length > 0 && (
                   <button
                     type="button"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg transition-colors hover:bg-slate-100"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg transition-colors hover:bg-pink-100"
                     style={{ color: colors.textSecondary }}
                     aria-label="Clear search"
                     onMouseDown={e => e.preventDefault()}
@@ -406,59 +410,27 @@ const Header = () => {
               {p.title}
             </Link>
           ))}
-          <Link
-            to="/flash-deals"
-            className="nav-link-underline text-sm font-medium flex items-center gap-1 py-1 flex-shrink-0"
-            style={{ color: "rgba(255,255,255,0.9)" }}
-          >
-            Flash Deals{" "}
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold animate-pulse" style={{ backgroundColor: colors.accent, color: colors.black }}>
-              HOT
-            </span>
-          </Link>
-          <Link
-            to="/brands"
-            className="nav-link-underline text-sm font-medium py-1 transition-opacity hover:opacity-90 flex-shrink-0"
-            style={{ color: "rgba(255,255,255,0.9)" }}
-          >
-            Brands
-          </Link>
-          <Link
-            to="/account/redeem"
-            className="nav-link-underline text-sm font-medium flex items-center gap-1 py-1 flex-shrink-0"
-            style={{ color: "rgba(255,255,255,0.9)" }}
-          >
-            <Gift size={14} className="inline opacity-90" />
-            Redeem
-          </Link>
-          <Link
-            to="/blog"
-            className="nav-link-underline text-sm font-medium py-1 transition-opacity hover:opacity-90 flex-shrink-0"
-            style={{ color: "rgba(255,255,255,0.9)" }}
-          >
-            Blog
-          </Link>
-          <Link
-            to="/emi-calculator"
-            className="nav-link-underline text-sm font-medium py-1 transition-opacity hover:opacity-90 flex-shrink-0"
-            style={{ color: "rgba(255,255,255,0.9)" }}
-          >
-            EMI Calculator
-          </Link>
-          <Link
-            to="/locations"
-            className="nav-link-underline text-sm font-medium py-1 transition-opacity hover:opacity-90 flex-shrink-0"
-            style={{ color: "rgba(255,255,255,0.9)" }}
-          >
-            Locations
-          </Link>
-          <Link
-            to="/contact"
-            className="nav-link-underline text-sm font-medium py-1 transition-opacity hover:opacity-90 flex-shrink-0"
-            style={{ color: "rgba(255,255,255,0.9)" }}
-          >
-            Contact
-          </Link>
+          {storefrontNavLinks.map(link => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className={`nav-link-underline text-sm font-medium py-1 flex-shrink-0 ${link.hot ? "flex items-center gap-1" : "transition-opacity hover:opacity-90"}`}
+              style={{ color: "rgba(255,255,255,0.9)" }}
+            >
+              {link.to === "/account/redeem" ? (
+                <>
+                  <Gift size={14} className="inline opacity-90" /> {link.label}
+                </>
+              ) : (
+                link.label
+              )}
+              {link.hot ? (
+                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold animate-pulse" style={{ backgroundColor: colors.accent, color: colors.black }}>
+                  HOT
+                </span>
+              ) : null}
+            </Link>
+          ))}
         </div>
       </nav>
 
@@ -468,14 +440,14 @@ const Header = () => {
           <div className="absolute left-0 top-0 h-full w-[85%] max-w-[320px] animate-slide-in-right" style={{ backgroundColor: colors.white }}>
             <div className="p-5 flex items-center justify-between" style={{ borderBottom: `1px solid ${colors.border}` }}>
               <img src={logoSrc} alt={siteLabel} className="h-8 object-contain object-left" loading="lazy" />
-              <button type="button" className="p-2 rounded-xl hover:bg-slate-100" onClick={() => setMobileMenuOpen(false)}>
+              <button type="button" className="p-2 rounded-xl hover:bg-pink-100" onClick={() => setMobileMenuOpen(false)}>
                 <X size={20} strokeWidth={1.5} />
               </button>
             </div>
             <div className="p-4 space-y-1 max-h-[calc(100vh-80px)] overflow-y-auto">
               <Link
                 to="/account"
-                className="flex items-center gap-3 p-3.5 rounded-xl mb-3 transition-colors hover:bg-sky-100"
+                className="flex items-center gap-3 p-3.5 rounded-xl mb-3 transition-colors hover:bg-pink-100"
                 style={{ backgroundColor: colors.primaryLight }}
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -488,7 +460,7 @@ const Header = () => {
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-slate-50"
+                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-pink-50"
                   style={{ color: colors.textPrimary }}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -499,7 +471,7 @@ const Header = () => {
                 <Link
                   key={`header-page-${p.id}`}
                   to={`/page/${p.slug}`}
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-slate-50"
+                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-pink-50"
                   style={{ color: colors.textPrimary }}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -507,62 +479,19 @@ const Header = () => {
                 </Link>
               ))}
               <div className="pt-2 mt-2" style={{ borderTop: `1px solid ${colors.border}` }}>
-                <Link
-                  to="/flash-deals"
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-sky-50"
-                  style={{ color: colors.primary }}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  ⚡ Flash Deals
-                </Link>
-                <Link
-                  to="/account/redeem"
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-sky-50"
-                  style={{ color: colors.primary }}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Redeem with points
-                </Link>
-                <Link
-                  to="/brands"
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-slate-50"
-                  style={{ color: colors.textPrimary }}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Brands
-                </Link>
-                <Link
-                  to="/blog"
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-slate-50"
-                  style={{ color: colors.textPrimary }}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Blog
-                </Link>
-                <Link
-                  to="/emi-calculator"
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-slate-50"
-                  style={{ color: colors.textPrimary }}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  EMI Calculator
-                </Link>
-                <Link
-                  to="/locations"
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-slate-50"
-                  style={{ color: colors.textPrimary }}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Locations
-                </Link>
-                <Link
-                  to="/contact"
-                  className="block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors hover:bg-slate-50"
-                  style={{ color: colors.textPrimary }}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Contact Us
-                </Link>
+                {storefrontNavLinks.map(link => (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className={`block py-3.5 px-2 text-sm font-medium rounded-xl transition-colors ${
+                      link.hot ? "hover:bg-pink-100" : "hover:bg-pink-50"
+                    }`}
+                    style={{ color: link.hot ? colors.primary : colors.textPrimary }}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {link.hot ? `⚡ ${link.label}` : link.to === "/contact" ? `${link.label} Us` : link.label}
+                  </Link>
+                ))}
               </div>
             </div>
           </div>

@@ -14,7 +14,7 @@ class Command(BaseCommand):
         setting, created = Setting.objects.get_or_create(
             id=1,
             defaults={
-                "site_name": "ATOZ Ecommerce",
+                "site_name": "Ecommerce Ecommerce",
                 "emi_enable": True,
                 "emi_minimum_amount": Decimal("5000"),
                 "emi_interest_rate": Decimal("12.5"),
@@ -25,7 +25,7 @@ class Command(BaseCommand):
             },
         )
         if not created:
-            setting.site_name = setting.site_name or "ATOZ Ecommerce"
+            setting.site_name = setting.site_name or "Ecommerce Ecommerce"
             setting.save(update_fields=["site_name", "updated_at"])
 
         ShippingPlace.objects.get_or_create(place="Kathmandu Valley", defaults={"price": Decimal("150"), "status": True})

@@ -35,11 +35,13 @@ from core.api_json import (
     product_review_aggregate,
     product_review_public_dict,
     setting_public_dict,
+    feature_setting_dict,
     shipping_place_dict,
     faq_public_dict,
 )
 from core.models import (
     Banner,
+    FeatureSetting,
     BlogPost,
     Brand,
     Category,
@@ -225,7 +227,7 @@ def _get_or_create_setting() -> Setting:
     s = Setting.objects.first()
     if s:
         return s
-    return Setting.objects.create(site_name="ATOZ Store")
+    return Setting.objects.create(site_name="Ecommerce Store")
 
 
 @api_view(["GET"])
@@ -233,6 +235,13 @@ def _get_or_create_setting() -> Setting:
 def public_settings(request):
     s = _get_or_create_setting()
     return Response(setting_public_dict(request, s))
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def feature_settings_list(request):
+    rows = FeatureSetting.objects.all().order_by("model_name")
+    return Response([feature_setting_dict(fs) for fs in rows])
 
 
 @api_view(["GET"])

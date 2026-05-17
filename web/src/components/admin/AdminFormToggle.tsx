@@ -44,7 +44,7 @@ export function AdminFormToggle({
         id={fieldId}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="shrink-0 data-[state=checked]:bg-sky-500 data-[state=checked]:border-sky-500"
+        className="shrink-0 data-[state=checked]:bg-pink-500 data-[state=checked]:border-pink-500"
       />
     </div>
   );

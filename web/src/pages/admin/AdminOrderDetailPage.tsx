@@ -379,7 +379,7 @@ const AdminOrderDetailPage = () => {
       doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8);
-      doc.text("ATOZ LOGISTICS", margin + 3, 12);
+      doc.text("Ecommerce LOGISTICS", margin + 3, 12);
       doc.setFontSize(16);
       doc.text("SHIPPING LABEL", margin + 3, 19);
       doc.setFont("helvetica", "normal");
@@ -510,7 +510,7 @@ const AdminOrderDetailPage = () => {
           <div class="sheet">
             <div class="head">
               <div>
-                <div class="brand">ATOZ Logistics</div>
+                <div class="brand">Ecommerce Logistics</div>
                 <div class="title">Shipping Label</div>
               </div>
               <div class="meta">

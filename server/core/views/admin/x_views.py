@@ -81,7 +81,7 @@ def _get_or_create_setting() -> Setting:
     s = Setting.objects.first()
     if s:
         return s
-    return Setting.objects.create(site_name="ATOZ Store")
+    return Setting.objects.create(site_name="Ecommerce Store")
 
 
 def _setting_response(request, s: Setting):
@@ -755,6 +755,12 @@ def admin_settings_detail(request):
 
     if "emi_tenure_options" in data and isinstance(data["emi_tenure_options"], list):
         s.emi_tenure_options = data["emi_tenure_options"]
+
+    if "color_json" in data or "colorJson" in data:
+        from core.api_json import sanitize_color_json
+
+        raw_colors = data.get("color_json", data.get("colorJson"))
+        s.color_json = sanitize_color_json(raw_colors or {})
 
     for attr in ("esewa_qr", "khalti_qr", "bank_qr"):
         f = request.FILES.get(attr)

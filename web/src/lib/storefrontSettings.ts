@@ -28,10 +28,12 @@ export type StorefrontPublicSettings = {
   applyShareLink?: string;
   /** Subtotal at or above this (same currency as prices) → shipping fee 0 on checkout. */
   freeShippingAbove?: string;
+  /** Theme overrides from Setting.color_json (camelCase keys). */
+  colorJson?: Record<string, string>;
 };
 
-export const FALLBACK_SITE_NAME = "ATOZ Mobile";
-export const FALLBACK_CONTACT_EMAIL = "info@atozmobile.com";
+export const FALLBACK_SITE_NAME = "Ecommerce Mobile";
+export const FALLBACK_CONTACT_EMAIL = "info@Ecommercemobile.com";
 export const FALLBACK_CONTACT_PHONE = "+977-01-4234567";
 export const FALLBACK_CONTACT_ADDRESS = "Nepal";
 export const FALLBACK_LOGO_PATH = "/logo.webp";

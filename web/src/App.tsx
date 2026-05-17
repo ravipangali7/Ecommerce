@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppDialogProvider } from "@/components/providers/AppDialogProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
@@ -14,6 +15,8 @@ import {
   blogConfig,
   childCategoryConfig,
   faqConfig,
+  bookingConfig,
+  bookingTypeConfig,
   brandConfig,
   locationConfig,
   pageConfig,
@@ -54,6 +57,9 @@ const RedeemPage = lazy(() => import("./pages/account/RedeemPage"));
 const ReferralsPage = lazy(() => import("./pages/account/ReferralsPage"));
 const PreBookingsPage = lazy(() => import("./pages/account/PreBookingsPage"));
 const PreBookingDetailPage = lazy(() => import("./pages/account/PreBookingDetailPage"));
+const BookingPage = lazy(() => import("./pages/BookingPage"));
+const BookingsPage = lazy(() => import("./pages/account/BookingsPage"));
+const BookingDetailPage = lazy(() => import("./pages/account/BookingDetailPage"));
 const RefundsPage = lazy(() => import("./pages/account/RefundsPage"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts"));
@@ -64,6 +70,7 @@ const AdminCustomers = lazy(() => import("./pages/admin/AdminCustomers"));
 const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
 const AdminCoupons = lazy(() => import("./pages/admin/AdminCoupons"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
+const AdminColorsPage = lazy(() => import("./pages/admin/AdminColorsPage"));
 const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
 const AdminProductInquiries = lazy(() => import("./pages/admin/AdminProductInquiries"));
 const AdminGenericPage = lazy(() => import("./pages/admin/AdminGenericPage"));
@@ -91,6 +98,7 @@ const LazyFallback = (
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <ThemeProvider>
     <BrowserRouter>
       <RouteMetaTagLoader />
       <ScrollToTop />
@@ -127,6 +135,7 @@ const App = () => (
               <Route path="/reset-password" element={<ResetPasswordPage />} />
 
               <Route element={<ProtectedRoute />}>
+                <Route path="/booking" element={<BookingPage />} />
                 <Route path="/account" element={<AccountDashboard />} />
                 <Route path="/account/profile" element={<ProfilePage />} />
                 <Route path="/account/orders" element={<OrdersPage />} />
@@ -141,6 +150,8 @@ const App = () => (
                 <Route path="/account/referrals" element={<ReferralsPage />} />
                 <Route path="/account/prebookings" element={<PreBookingsPage />} />
                 <Route path="/account/prebookings/:id" element={<PreBookingDetailPage />} />
+                <Route path="/account/bookings" element={<BookingsPage />} />
+                <Route path="/account/bookings/:id" element={<BookingDetailPage />} />
                 <Route path="/account/refunds" element={<RefundsPage />} />
               </Route>
 
@@ -157,6 +168,7 @@ const App = () => (
                 <Route path="/admin/child-categories/*" element={<GenericEntityCrud config={childCategoryConfig} />} />
                 <Route path="/admin/coupons/*" element={<AdminCoupons />} />
                 <Route path="/admin/settings" element={<AdminSettings />} />
+                <Route path="/admin/colors" element={<AdminColorsPage />} />
                 <Route path="/admin/reviews" element={<AdminReviews />} />
                 <Route path="/admin/product-inquiries" element={<AdminProductInquiries />} />
                 <Route path="/admin/brands/*" element={<GenericEntityCrud config={brandConfig} />} />
@@ -174,6 +186,8 @@ const App = () => (
                 <Route path="/admin/blog" element={<Navigate to="/admin/blog/posts" replace />} />
                 <Route path="/admin/blog/categories/*" element={<GenericEntityCrud config={blogCategoryConfig} />} />
                 <Route path="/admin/blog/posts/*" element={<GenericEntityCrud config={blogConfig} />} />
+                <Route path="/admin/booking-types/*" element={<GenericEntityCrud config={bookingTypeConfig} />} />
+                <Route path="/admin/bookings/*" element={<GenericEntityCrud config={bookingConfig} />} />
                 <Route path="/admin/faqs/*" element={<GenericEntityCrud config={faqConfig} />} />
                 <Route path="/admin/banners/*" element={<GenericEntityCrud config={bannerConfig} />} />
                 <Route path="/admin/newsletter" element={<AdminNewsletterPage />} />
@@ -189,6 +203,7 @@ const App = () => (
         </TooltipProvider>
       </AppDialogProvider>
     </BrowserRouter>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 

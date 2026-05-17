@@ -3,9 +3,12 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.html import format_html
 
 from .models import (
+    FeatureSetting,
     Banner,
     BlogCategory,
     BlogPost,
+    Booking,
+    BookingType,
     Brand,
     Cart,
     Category,
@@ -121,6 +124,14 @@ class UserAdmin(BaseUserAdmin, ImagePreviewAdminMixin):
     add_fieldsets = (
         (None, {"classes": ("wide",), "fields": ("email", "username", "password1", "password2", "role", "is_staff", "is_active")}),
     )
+
+
+@admin.register(FeatureSetting)
+class FeatureSettingAdmin(admin.ModelAdmin):
+    list_display = ("id", "model_name", "label", "is_active", "in_navbar")
+    list_filter = ("is_active", "in_navbar")
+    search_fields = ("model_name", "label")
+    ordering = ("model_name",)
 
 
 @admin.register(Setting)
@@ -393,6 +404,21 @@ class ContactMessageAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "email", "subject", "is_read", "created_at")
     list_filter = ("is_read",)
     search_fields = ("name", "email", "subject", "message")
+
+
+@admin.register(BookingType)
+class BookingTypeAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "created_at")
+    search_fields = ("name",)
+
+
+@admin.register(Booking)
+class BookingAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "name", "email", "booking_type", "date", "time", "status", "created_at")
+    list_filter = ("status", "booking_type", "date")
+    search_fields = ("name", "email", "user__email")
+    autocomplete_fields = ("user", "booking_type")
+    readonly_fields = ("created_at", "updated_at")
 
 
 @admin.register(ProductInquiry)

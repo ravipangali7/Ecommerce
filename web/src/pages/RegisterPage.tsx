@@ -58,7 +58,7 @@ const RegisterPage = () => {
         >
           <h1 className="text-2xl font-bold" style={{ color: colors.white }}>Create your account</h1>
           <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.85)" }}>
-            Join ATOZ for faster checkout, order tracking, and member rewards.
+            Join Ecommerce for faster checkout, order tracking, and member rewards.
           </p>
         </div>
         <form

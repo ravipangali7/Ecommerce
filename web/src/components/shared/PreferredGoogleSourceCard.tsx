@@ -1,6 +1,6 @@
 import colors from "@/constants/colors";
 
-const GOOGLE_FOLLOW_URL = "https://www.google.com/preferences/source?q=atozmobilenp.com";
+const GOOGLE_FOLLOW_URL = "https://www.google.com/preferences/source?q=Ecommercemobilenp.com";
 
 const PreferredGoogleSourceCard = () => {
   return (

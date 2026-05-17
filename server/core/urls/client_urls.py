@@ -4,6 +4,7 @@ from core.views.client import account_views, auth_views, cart_views, checkout_vi
 
 urlpatterns = [
     path("settings/public/", home_views.public_settings, name="api_settings_public"),
+    path("feature-settings/", home_views.feature_settings_list, name="api_feature_settings_list"),
     path("meta/catalog-export.csv", home_views.meta_catalog_export, name="api_meta_catalog_export"),
     path("meta/catalog-export.json", home_views.meta_catalog_export_json, name="api_meta_catalog_export_json"),
     path("meta/catalog-export.xml", home_views.meta_catalog_export_xml, name="api_meta_catalog_export_xml"),
@@ -71,6 +72,9 @@ urlpatterns = [
     path("account/points/", account_views.points_transaction_list, name="api_points_list"),
     path("account/redeem-eligible/", account_views.redeem_eligible_products, name="api_redeem_eligible"),
     path("account/referrals/", account_views.referral_list, name="api_referrals_list"),
+    path("account/bookings/", account_views.customer_booking_list, name="api_customer_booking_list"),
+    path("account/bookings/types/", account_views.customer_booking_types, name="api_customer_booking_types"),
+    path("account/bookings/<int:pk>/", account_views.customer_booking_detail, name="api_customer_booking_detail"),
     path("account/prebookings/", account_views.prebooking_list, name="api_prebooking_list"),
     path("account/prebookings/create/", account_views.prebooking_create, name="api_prebooking_create"),
     path("account/prebookings/<int:pk>/", account_views.prebooking_detail, name="api_prebooking_detail"),

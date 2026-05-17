@@ -1,11 +1,13 @@
+import { useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { User, ShoppingBag, Heart, MapPin, CreditCard, Star, Users, LogOut, LayoutDashboard, RotateCcw, CalendarClock, Gift, Eye } from 'lucide-react';
+import { User, ShoppingBag, Heart, MapPin, CreditCard, Star, Users, LogOut, LayoutDashboard, RotateCcw, CalendarClock, CalendarDays, Gift, Eye } from 'lucide-react';
 import WebsiteLayout from '@/components/layout/WebsiteLayout';
 import colors from '@/constants/colors';
 import { apiGet, apiLogout } from '@/lib/api';
+import { featureIsActive, featureLabel, useFeatureSettings } from '@/lib/featureSettings';
 
-const menuItems = [
+const baseMenuItems = [
   { section: 'My Account', items: [
     { to: '/account', icon: LayoutDashboard, label: 'Dashboard', exact: true },
     { to: '/account/profile', icon: User, label: 'Profile' },
@@ -13,16 +15,17 @@ const menuItems = [
   ]},
   { section: 'Orders', items: [
     { to: '/account/orders', icon: ShoppingBag, label: 'My Orders' },
-    { to: '/account/refunds', icon: RotateCcw, label: 'Refund Requests' },
+    { to: '/account/refunds', icon: RotateCcw, label: 'Refund Requests', featureKey: 'refund' },
   ]},
   { section: '', items: [
     { to: '/account/wishlist', icon: Heart, label: 'Wishlist' },
     { to: '/account/recently-viewed', icon: Eye, label: 'Recently Viewed' },
-    { to: '/account/emi', icon: CreditCard, label: 'EMI Applications' },
-    { to: '/account/prebookings', icon: CalendarClock, label: 'Pre-bookings' },
-    { to: '/account/points', icon: Star, label: 'Points & Rewards' },
-    { to: '/account/redeem', icon: Gift, label: 'Redeem' },
-    { to: '/account/referrals', icon: Users, label: 'Referrals' },
+    { to: '/account/emi', icon: CreditCard, label: 'EMI Applications', featureKey: 'emiapplication' },
+    { to: '/account/prebookings', icon: CalendarClock, label: 'Pre-bookings', featureKey: 'prebooking' },
+    { to: '/account/bookings', icon: CalendarDays, label: 'My bookings', featureKey: 'booking' },
+    { to: '/account/points', icon: Star, label: 'Points & Rewards', featureKey: 'pointstransaction' },
+    { to: '/account/redeem', icon: Gift, label: 'Redeem', featureKey: 'redeem' },
+    { to: '/account/referrals', icon: Users, label: 'Referrals', featureKey: 'referral' },
   ]},
 ];
 
@@ -42,6 +45,25 @@ const CustomerPortalLayout = ({ children }: { children: React.ReactNode }) => {
   });
   const displayName = [me?.firstName, me?.lastName].filter(Boolean).join(' ') || me?.email || 'Account';
   const initial = (me?.firstName || me?.email || '?').charAt(0).toUpperCase();
+  const { map: featureMap } = useFeatureSettings();
+  const menuItems = useMemo(
+    () =>
+      baseMenuItems
+        .map(group => ({
+          ...group,
+          items: group.items
+            .filter(item => !('featureKey' in item) || !item.featureKey || featureIsActive(featureMap, item.featureKey))
+            .map(item => ({
+              ...item,
+              label:
+                'featureKey' in item && item.featureKey
+                  ? featureLabel(featureMap, item.featureKey, item.label)
+                  : item.label,
+            })),
+        }))
+        .filter(group => group.items.length > 0),
+    [featureMap],
+  );
 
   return (
     <WebsiteLayout>

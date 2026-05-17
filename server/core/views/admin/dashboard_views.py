@@ -19,7 +19,7 @@ def _get_or_create_setting() -> Setting:
     s = Setting.objects.first()
     if s:
         return s
-    return Setting.objects.create(site_name="ATOZ Store")
+    return Setting.objects.create(site_name="Ecommerce Store")
 
 
 @api_view(["GET"])

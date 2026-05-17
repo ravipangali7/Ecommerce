@@ -12,13 +12,13 @@ class Command(BaseCommand):
         electronics, _ = Category.objects.get_or_create(name="Electronics", defaults={"featured": True, "status": True})
         mobile, _ = SubCategory.objects.get_or_create(category=electronics, name="Mobile Phones")
         smartphones, _ = ChildCategory.objects.get_or_create(sub_category=mobile, name="Smartphones")
-        brand, _ = Brand.objects.get_or_create(name="ATOZ Tech")
+        brand, _ = Brand.objects.get_or_create(name="Ecommerce Tech")
         unit, _ = Unit.objects.get_or_create(name="Piece")
 
         product, created = Product.objects.get_or_create(
-            sku="ATOZ-PHONE-001",
+            sku="Ecommerce-PHONE-001",
             defaults={
-                "name": "ATOZ Neo Phone",
+                "name": "Ecommerce Neo Phone",
                 "category": electronics,
                 "subcategory": mobile,
                 "child_category": smartphones,

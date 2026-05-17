@@ -11,7 +11,7 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.crypto import get_random_string
-from django.utils.dateparse import parse_datetime
+from django.utils.dateparse import parse_date, parse_datetime, parse_time
 from django.utils.text import slugify
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -33,6 +33,8 @@ from core.api_json import (
     coupon_admin_dict,
     customer_admin_detail_dict,
     customer_admin_dict,
+    booking_admin_dict,
+    booking_type_admin_dict,
     faq_admin_dict,
     flash_deal_admin_detail_dict,
     flash_deal_admin_list_dict,
@@ -49,6 +51,8 @@ from core.models import (
     Banner,
     BlogCategory,
     BlogPost,
+    Booking,
+    BookingType,
     Brand,
     Category,
     ChildCategory,
@@ -1466,6 +1470,172 @@ def admin_shipping_place_detail(request, pk: int):
             sp.status = t
     sp.save()
     return Response(shipping_place_dict(sp))
+
+
+# --- Booking types ---
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated, IsAdminRole])
+@parser_classes([JSONParser, MultiPartParser, FormParser])
+def admin_booking_types(request):
+    if request.method == "GET":
+        payload = admin_list_response(
+            request,
+            BookingType.objects.all(),
+            search_fields=("name",),
+            sort_map={"name": "name", "id": "id"},
+            default_order=("name", "id"),
+            serialize=booking_type_admin_dict,
+        )
+        return Response(payload)
+    data = _data(request)
+    name = (data.get("name") or "").strip()
+    if not name:
+        return Response({"name": ["Required"]}, status=400)
+    bt = BookingType(name=name[:120])
+    try:
+        bt.save()
+    except IntegrityError:
+        return Response({"name": ["A booking type with this name already exists."]}, status=400)
+    return Response(booking_type_admin_dict(bt), status=201)
+
+
+@api_view(["GET", "PATCH", "DELETE"])
+@permission_classes([IsAuthenticated, IsAdminRole])
+@parser_classes([JSONParser, MultiPartParser, FormParser])
+def admin_booking_type_detail(request, pk: int):
+    bt = get_object_or_404(BookingType, pk=pk)
+    if request.method == "GET":
+        return Response(booking_type_admin_dict(bt))
+    if request.method == "DELETE":
+        bt.delete()
+        return Response(status=204)
+    data = _data(request)
+    if "name" in data:
+        name = str(data.get("name") or "").strip()
+        if not name:
+            return Response({"name": ["Required"]}, status=400)
+        bt.name = name[:120]
+    try:
+        bt.save()
+    except IntegrityError:
+        return Response({"name": ["A booking type with this name already exists."]}, status=400)
+    return Response(booking_type_admin_dict(bt))
+
+
+def _booking_status_allowed() -> set[str]:
+    return {c for c, _ in Booking.StatusChoices.choices}
+
+
+def _apply_booking_fields(booking: Booking, data: dict[str, Any], *, partial: bool) -> Response | None:
+    if "userId" in data or not partial:
+        uid = _int(data.get("userId")) if "userId" in data else booking.user_id
+        if uid:
+            if not User.objects.filter(pk=uid).exists():
+                return Response({"userId": ["Invalid customer"]}, status=400)
+            booking.user_id = uid
+        elif "userId" in data:
+            booking.user_id = None
+    if "name" in data or not partial:
+        name = str(data.get("name") or booking.name or "").strip()
+        if not name:
+            return Response({"name": ["Required"]}, status=400)
+        booking.name = name[:120]
+    if "email" in data or not partial:
+        email = str(data.get("email") or booking.email or "").strip()
+        if not email:
+            return Response({"email": ["Required"]}, status=400)
+        booking.email = email
+    if "date" in data or not partial:
+        raw_date = data.get("date") if "date" in data else (booking.date.isoformat() if booking.date else "")
+        parsed_date = parse_date(str(raw_date).strip()) if raw_date else None
+        if not parsed_date:
+            return Response({"date": ["Valid date required (YYYY-MM-DD)"]}, status=400)
+        booking.date = parsed_date
+    if "time" in data or not partial:
+        raw_time = data.get("time") if "time" in data else (booking.time.strftime("%H:%M") if booking.time else "")
+        parsed_time = parse_time(str(raw_time).strip()) if raw_time else None
+        if not parsed_time:
+            return Response({"time": ["Valid time required (HH:MM)"]}, status=400)
+        booking.time = parsed_time
+    if "bookingTypeId" in data or not partial:
+        bt_id = _int(data.get("bookingTypeId")) if "bookingTypeId" in data else booking.booking_type_id
+        if not bt_id or not BookingType.objects.filter(pk=bt_id).exists():
+            return Response({"bookingTypeId": ["Valid booking type required"]}, status=400)
+        booking.booking_type_id = bt_id
+    if "status" in data:
+        status = str(data.get("status") or "").strip().lower()
+        if status not in _booking_status_allowed():
+            return Response({"status": ["Invalid status"]}, status=400)
+        booking.status = status
+    if "rejectReason" in data:
+        booking.reject_reason = str(data.get("rejectReason") or "").strip()
+    try:
+        booking.full_clean()
+    except ValidationError as exc:
+        return Response(exc.message_dict, status=400)
+    return None
+
+
+# --- Bookings ---
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated, IsAdminRole])
+@parser_classes([JSONParser, MultiPartParser, FormParser])
+def admin_bookings(request):
+    if request.method == "GET":
+
+        def _filters(qs, req):
+            status = (req.GET.get("status") or "").strip().lower()
+            if status:
+                qs = qs.filter(status=status)
+            bt_id = _int(req.GET.get("bookingTypeId"))
+            if bt_id:
+                qs = qs.filter(booking_type_id=bt_id)
+            return qs
+
+        payload = admin_list_response(
+            request,
+            Booking.objects.select_related("booking_type", "user").all(),
+            search_fields=("name", "email", "user__email", "booking_type__name"),
+            sort_map={"name": "name", "date": "date", "status": "status", "id": "id"},
+            default_order=("-date", "-time", "-id"),
+            serialize=booking_admin_dict,
+            apply_filters=_filters,
+        )
+        return Response(payload)
+    data = _data(request)
+    booking = Booking()
+    err = _apply_booking_fields(booking, data, partial=False)
+    if err:
+        return err
+    if booking.status not in _booking_status_allowed():
+        booking.status = Booking.StatusChoices.PENDING
+    booking.save()
+    booking = Booking.objects.select_related("booking_type", "user").get(pk=booking.pk)
+    return Response(booking_admin_dict(booking), status=201)
+
+
+@api_view(["GET", "PATCH", "DELETE"])
+@permission_classes([IsAuthenticated, IsAdminRole])
+@parser_classes([JSONParser, MultiPartParser, FormParser])
+def admin_booking_detail(request, pk: int):
+    booking = get_object_or_404(Booking.objects.select_related("booking_type", "user"), pk=pk)
+    if request.method == "GET":
+        return Response(booking_admin_dict(booking))
+    if request.method == "DELETE":
+        booking.delete()
+        return Response(status=204)
+    data = _data(request)
+    err = _apply_booking_fields(booking, data, partial=True)
+    if err:
+        return err
+    booking.save()
+    booking.refresh_from_db()
+    booking = Booking.objects.select_related("booking_type", "user").get(pk=booking.pk)
+    return Response(booking_admin_dict(booking))
 
 
 # --- FAQs ---

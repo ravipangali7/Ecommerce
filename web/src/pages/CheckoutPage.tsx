@@ -61,7 +61,7 @@ const steps = ["Shipping", "Review"];
 /** Checkout is cash on delivery only; sent as `cod` → `cash_on_delivery` on the server. */
 const CHECKOUT_PAYMENT_METHOD = "cod";
 
-const EARN_CODE_STORAGE_KEY = "atozEarnCode";
+const EARN_CODE_STORAGE_KEY = "EcommerceEarnCode";
 
 const CheckoutPage = () => {
   const qc = useQueryClient();
@@ -421,7 +421,7 @@ const CheckoutPage = () => {
                         type="checkbox"
                         checked={form.sameAsBilling}
                         onChange={e => setForm({ ...form, sameAsBilling: e.target.checked })}
-                        className="w-4 h-4 accent-sky-500"
+                        className="w-4 h-4 accent-pink-500"
                       />
                       <span className="text-sm" style={{ color: colors.textSecondary }}>
                         Billing address same as shipping
@@ -545,7 +545,7 @@ const CheckoutPage = () => {
                     <div className="flex gap-3 mt-6">
                       <button
                         type="button"
-                        className="h-12 px-6 rounded-xl text-sm font-semibold transition-all duration-200 hover:bg-slate-50 min-h-[48px]"
+                        className="h-12 px-6 rounded-xl text-sm font-semibold transition-all duration-200 hover:bg-pink-50 min-h-[48px]"
                         style={{ border: `1px solid ${colors.border}`, color: colors.textSecondary }}
                         onClick={() => setStep(0)}
                       >

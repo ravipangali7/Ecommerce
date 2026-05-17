@@ -12,6 +12,7 @@ import { getAccessToken } from "@/lib/auth";
 import { formatPrice, numPrice } from "@/lib/formatPrice";
 import { registerWebPushToken } from "@/lib/firebaseMessaging";
 import { FALLBACK_SITE_NAME, type StorefrontPublicSettings } from "@/lib/storefrontSettings";
+import { featureIsActive, featureLabel, useFeatureSettings } from "@/lib/featureSettings";
 
 type BannerSlide = { id: number; title: string; image: string; linkUrl: string; subtitle?: string; cta?: string };
 
@@ -327,22 +328,29 @@ const Homepage = () => {
       ? settings.scrollingTextBgColor
       : colors.secondary;
 
+  const { map: featureMap } = useFeatureSettings();
+  const showFlashDeal = featureIsActive(featureMap, "flashdeal");
+  const showBrands = featureIsActive(featureMap, "brand");
+  const showBlog = featureIsActive(featureMap, "blogpost");
+  const flashDealSectionTitle = featureLabel(featureMap, "flashdeal", "Flash Deals");
+  const blogSectionTitle = featureLabel(featureMap, "blogpost", "From Our Blog");
+
   const flashDeal = useMemo(() => {
     if (flashApi?.products?.length) {
       return {
         id: flashApi.id,
-        title: flashApi.title,
+        title: flashApi.title || flashDealSectionTitle,
         endTime: new Date(flashApi.endTime),
         products: flashApi.products,
       };
     }
     return {
       id: 0,
-      title: "Flash Deals",
+      title: flashDealSectionTitle,
       endTime: new Date(Date.now() + 86400000),
       products: [] as ProductCardProduct[],
     };
-  }, [flashApi]);
+  }, [flashApi, flashDealSectionTitle]);
 
   const featuredProducts = featuredApi.slice(0, 8);
   const latestProducts = launchApi.slice(0, 8);
@@ -541,8 +549,9 @@ const Homepage = () => {
           )}
         </section>
 
+        {showFlashDeal && (
         <section className="py-8 md:py-10">
-          <div className="rounded-2xl p-5 md:p-8 shadow-banner" style={{ background: "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)" }}>
+          <div className="rounded-2xl p-5 md:p-8 shadow-banner" style={{ background: "linear-gradient(135deg, #831843 0%, #9D174D 100%)" }}>
             <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
               <div className="flex items-center gap-4 flex-wrap">
                 <h2 className="text-lg md:text-xl font-bold" style={{ color: colors.white }}>
@@ -569,7 +578,9 @@ const Homepage = () => {
             )}
           </div>
         </section>
+        )}
 
+        {showBrands && (
         <section className="py-8 md:py-10 section-alt -mx-4 px-4 md:rounded-2xl" aria-labelledby="home-brands-heading">
           <h2 id="home-brands-heading" className="text-xl md:text-2xl font-bold mb-6" style={{ color: colors.textPrimary }}>
             Top Brands
@@ -612,11 +623,13 @@ const Homepage = () => {
             </div>
           )}
         </section>
+        )}
 
+        {showBlog && (
         <section className="py-8 md:py-10">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg md:text-xl font-bold" style={{ color: colors.textPrimary }}>
-              From Our Blog
+              {blogSectionTitle}
             </h2>
             <Link to="/blog" className="text-sm font-medium flex items-center gap-1 transition-colors hover:opacity-80" style={{ color: colors.primary }}>
               Read more <ArrowRight size={14} />
@@ -663,6 +676,7 @@ const Homepage = () => {
             </div>
           )}
         </section>
+        )}
 
         <section className="py-8 md:py-10" aria-labelledby="home-faq-contact-heading">
           <h2 id="home-faq-contact-heading" className="text-xl md:text-2xl font-bold mb-6" style={{ color: colors.textPrimary }}>
@@ -801,9 +815,9 @@ const Homepage = () => {
         <section className="py-8 md:py-10 mb-6">
           <div
             className="rounded-2xl p-6 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-banner relative overflow-hidden"
-            style={{ background: "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)" }}
+            style={{ background: "linear-gradient(135deg, #831843 0%, #9D174D 100%)" }}
           >
-            <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "radial-gradient(circle at 30% 50%, #0EA5E9 0%, transparent 50%)" }} />
+            <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "radial-gradient(circle at 30% 50%, #EC4899 0%, transparent 50%)" }} />
             <div className="relative">
               <h2 className="text-xl md:text-2xl font-bold mb-1" style={{ color: colors.white }}>
                 Subscribe to Our Newsletter

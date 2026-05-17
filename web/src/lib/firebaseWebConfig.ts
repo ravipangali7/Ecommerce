@@ -4,7 +4,7 @@ import type { FirebaseOptions } from "firebase/app";
  * Stable localStorage prefix for storefront auth (firebase.md recommends a short stable product prefix).
  * Used only for FCM dedupe and related keys.
  */
-export const STOREFRONT_PREFIX = "atoz";
+export const STOREFRONT_PREFIX = "Ecommerce";
 
 /** Dedupe FCM registration POSTs (firebase.md: &lt;prefix&gt;_last_sent_fcm_token). */
 export const FCM_LAST_SENT_TOKEN_KEY = `${STOREFRONT_PREFIX}_last_sent_fcm_token`;

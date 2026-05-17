@@ -118,7 +118,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),
-                ('site_name', models.CharField(default='ATOZ Food Delivery', max_length=180)),
+                ('site_name', models.CharField(default='Ecommerce Food Delivery', max_length=180)),
                 ('site_logo', models.ImageField(blank=True, null=True, upload_to='settings/')),
                 ('site_favicon', models.ImageField(blank=True, null=True, upload_to='settings/')),
                 ('whatsapp_share_number', models.CharField(blank=True, default='', max_length=30)),

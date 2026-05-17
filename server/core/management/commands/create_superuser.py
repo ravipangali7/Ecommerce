@@ -6,9 +6,9 @@ class Command(BaseCommand):
     help = "Create or update the default ecommerce superuser."
 
     def add_arguments(self, parser):
-        parser.add_argument("--email", default="admin@atoz.local")
-        parser.add_argument("--password", default="Admin@12345")
-        parser.add_argument("--name", default="ATOZ Admin")
+        parser.add_argument("--email", default="admin@admin.com")
+        parser.add_argument("--password", default="12345678")
+        parser.add_argument("--name", default="Super Admin")
         parser.add_argument("--phone", default="9800000000")
 
     def handle(self, *args, **options):

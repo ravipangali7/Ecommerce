@@ -369,6 +369,70 @@ export const blogConfig: EntityConfig = {
   ],
 };
 
+const BOOKING_STATUS_OPTIONS = [
+  { value: "pending", label: "Pending" },
+  { value: "accepted", label: "Accepted" },
+  { value: "rejected", label: "Rejected" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "completed", label: "Completed" },
+] as const;
+
+export const bookingTypeConfig: EntityConfig = {
+  title: "Booking types",
+  pathPrefix: "/admin/booking-types",
+  listPath: "/admin/booking-types/",
+  itemPath: id => `/admin/booking-types/${id}/`,
+  columns: [{ key: "name", label: "Name", sortBy: "name" }],
+  fields: [{ type: "text", key: "name", label: "Name" }],
+};
+
+export const bookingConfig: EntityConfig = {
+  title: "Bookings",
+  pathPrefix: "/admin/bookings",
+  listPath: "/admin/bookings/",
+  itemPath: id => `/admin/bookings/${id}/`,
+  listFilters: [
+    {
+      param: "status",
+      label: "Status",
+      options: [{ value: "", label: "All" }, ...BOOKING_STATUS_OPTIONS],
+    },
+  ],
+  columns: [
+    { key: "name", label: "Name", sortBy: "name" },
+    { key: "email", label: "Email" },
+    { key: "bookingTypeName", label: "Type" },
+    { key: "date", label: "Date", sortBy: "date" },
+    { key: "time", label: "Time" },
+    { key: "status", label: "Status", cell: "status", sortBy: "status" },
+  ],
+  fields: [
+    {
+      type: "fk",
+      key: "userId",
+      label: "Customer (optional)",
+      optionsPath: "/admin/customers/",
+      optionValue: "id",
+      optionLabel: "email",
+      optional: true,
+    },
+    { type: "text", key: "name", label: "Name" },
+    { type: "text", key: "email", label: "Email" },
+    { type: "text", key: "date", label: "Date (YYYY-MM-DD)" },
+    { type: "text", key: "time", label: "Time (HH:MM)" },
+    { type: "select", key: "status", label: "Status", options: [...BOOKING_STATUS_OPTIONS] },
+    {
+      type: "fk",
+      key: "bookingTypeId",
+      label: "Booking type",
+      optionsPath: "/admin/booking-types/",
+      optionValue: "id",
+      optionLabel: "name",
+    },
+    { type: "textarea", key: "rejectReason", label: "Reject reason", optional: true },
+  ],
+};
+
 export const faqConfig: EntityConfig = {
   title: "FAQs",
   pathPrefix: "/admin/faqs",

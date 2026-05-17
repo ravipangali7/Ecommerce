@@ -14,6 +14,8 @@ import {
   CreditCard,
   RotateCcw,
   CalendarClock,
+  CalendarDays,
+  ListChecks,
   Zap,
   Ticket,
   Users,
@@ -28,6 +30,7 @@ import {
   MapPin,
   Truck,
   Settings,
+  Palette,
   Menu,
   X,
   Bell,
@@ -45,18 +48,21 @@ import type { AdminListResponse } from '@/lib/adminList';
 import { unwrapAdminList } from '@/lib/adminList';
 import { formatPrice, numPrice } from '@/lib/formatPrice';
 import StatusBadge from '@/components/shared/StatusBadge';
+import { featureIsActive, featureLabel, useFeatureSettings, type FeatureMap } from '@/lib/featureSettings';
 
 type AdminNavLink = {
   to: string;
   icon: LucideIcon;
   label: string;
+  featureKey: string;
   exact?: boolean;
 };
 
 type AdminNavDropdown = {
   label: string;
   icon: LucideIcon;
-  children: { to: string; label: string }[];
+  featureKey: string;
+  children: { to: string; label: string; featureKey: string }[];
 };
 
 type AdminNavItem = AdminNavLink | AdminNavDropdown;
@@ -66,72 +72,104 @@ function isNavDropdown(item: AdminNavItem): item is AdminNavDropdown {
 }
 
 const menuGroups: { label: string; items: AdminNavItem[] }[] = [
-  { label: '', items: [{ to: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true }] },
+  { label: '', items: [{ to: '/admin', icon: LayoutDashboard, label: 'Dashboard', featureKey: 'dashboard', exact: true }] },
   {
     label: 'CATALOG',
     items: [
-      { to: '/admin/products', icon: Package, label: 'Products' },
-      { to: '/admin/categories', icon: FolderTree, label: 'Categories' },
-      { to: '/admin/subcategories', icon: ListTree, label: 'Sub categories' },
-      { to: '/admin/child-categories', icon: GitFork, label: 'Child categories' },
-      { to: '/admin/brands', icon: Tag, label: 'Brands' },
+      { to: '/admin/products', icon: Package, label: 'Products', featureKey: 'product' },
+      { to: '/admin/categories', icon: FolderTree, label: 'Categories', featureKey: 'category' },
+      { to: '/admin/subcategories', icon: ListTree, label: 'Sub categories', featureKey: 'subcategory' },
+      { to: '/admin/child-categories', icon: GitFork, label: 'Child categories', featureKey: 'childcategory' },
+      { to: '/admin/brands', icon: Tag, label: 'Brands', featureKey: 'brand' },
     ],
   },
   {
     label: 'ORDERS',
     items: [
-      { to: '/admin/pos', icon: Store, label: 'POS' },
-      { to: '/admin/orders', icon: ShoppingCart, label: 'All Orders' },
-      { to: '/admin/pickup-orders', icon: ShoppingCart, label: 'Pickup Orders' },
-      { to: '/admin/partial-payments', icon: CreditCard, label: 'Partial Payments' },
-      { to: '/admin/refunds', icon: RotateCcw, label: 'Refunds' },
-      { to: '/admin/prebookings', icon: CalendarClock, label: 'Pre-bookings' },
+      { to: '/admin/pos', icon: Store, label: 'POS', featureKey: 'pos' },
+      { to: '/admin/orders', icon: ShoppingCart, label: 'All Orders', featureKey: 'order' },
+      { to: '/admin/pickup-orders', icon: ShoppingCart, label: 'Pickup Orders', featureKey: 'pickuporder' },
+      { to: '/admin/partial-payments', icon: CreditCard, label: 'Partial Payments', featureKey: 'partialpayment' },
+      { to: '/admin/refunds', icon: RotateCcw, label: 'Refunds', featureKey: 'refund' },
+      { to: '/admin/prebookings', icon: CalendarClock, label: 'Pre-bookings', featureKey: 'prebooking' },
+      { to: '/admin/bookings', icon: CalendarDays, label: 'Bookings', featureKey: 'booking' },
     ],
   },
   {
     label: 'PROMOTIONS',
     items: [
-      { to: '/admin/flash-deals', icon: Zap, label: 'Flash Deals' },
-      { to: '/admin/coupons', icon: Ticket, label: 'Coupons' },
+      { to: '/admin/flash-deals', icon: Zap, label: 'Flash Deals', featureKey: 'flashdeal' },
+      { to: '/admin/coupons', icon: Ticket, label: 'Coupons', featureKey: 'coupon' },
     ],
   },
   {
     label: 'CUSTOMERS',
     items: [
-      { to: '/admin/customers', icon: Users, label: 'Customers' },
-      { to: '/admin/reviews', icon: Star, label: 'Reviews' },
-      { to: '/admin/product-inquiries', icon: CircleHelp, label: 'Product Q&A' },
-      { to: '/admin/emi', icon: Building2, label: 'EMI Applications' },
+      { to: '/admin/customers', icon: Users, label: 'Customers', featureKey: 'user' },
+      { to: '/admin/reviews', icon: Star, label: 'Reviews', featureKey: 'productreview' },
+      { to: '/admin/product-inquiries', icon: CircleHelp, label: 'Product Q&A', featureKey: 'productinquiry' },
+      { to: '/admin/emi', icon: Building2, label: 'EMI Applications', featureKey: 'emiapplication' },
     ],
   },
   {
     label: 'CONTENT',
     items: [
-      { to: '/admin/pages', icon: FileText, label: 'Pages' },
+      { to: '/admin/pages', icon: FileText, label: 'Pages', featureKey: 'page' },
       {
         label: 'Blog',
         icon: PenSquare,
+        featureKey: 'blogpost',
         children: [
-          { to: '/admin/blog/categories', label: 'Category' },
-          { to: '/admin/blog/posts', label: 'Post' },
+          { to: '/admin/blog/categories', label: 'Category', featureKey: 'blogcategory' },
+          { to: '/admin/blog/posts', label: 'Post', featureKey: 'blogpost' },
         ],
       },
-      { to: '/admin/banners', icon: Image, label: 'Banners' },
-      { to: '/admin/newsletter', icon: Mail, label: 'Newsletter' },
-      { to: '/admin/push-notifications', icon: Megaphone, label: 'Push Notifications' },
-      { to: '/admin/contact-messages', icon: MessageSquare, label: 'Messages' },
-      { to: '/admin/faqs', icon: CircleHelp, label: 'FAQs' },
+      { to: '/admin/banners', icon: Image, label: 'Banners', featureKey: 'banner' },
+      { to: '/admin/newsletter', icon: Mail, label: 'Newsletter', featureKey: 'newslettermessage' },
+      { to: '/admin/push-notifications', icon: Megaphone, label: 'Push Notifications', featureKey: 'pushnotificationcampaign' },
+      { to: '/admin/contact-messages', icon: MessageSquare, label: 'Messages', featureKey: 'contactmessage' },
+      { to: '/admin/faqs', icon: CircleHelp, label: 'FAQs', featureKey: 'faqentry' },
     ],
   },
   {
     label: 'CONFIG',
     items: [
-      { to: '/admin/locations', icon: MapPin, label: 'Locations' },
-      { to: '/admin/shipping', icon: Truck, label: 'Shipping' },
-      { to: '/admin/settings', icon: Settings, label: 'Settings' },
+      { to: '/admin/booking-types', icon: ListChecks, label: 'Booking types', featureKey: 'bookingtype' },
+      { to: '/admin/locations', icon: MapPin, label: 'Locations', featureKey: 'location' },
+      { to: '/admin/shipping', icon: Truck, label: 'Shipping', featureKey: 'shippingplace' },
+      { to: '/admin/settings', icon: Settings, label: 'Settings', featureKey: 'setting' },
+      { to: '/admin/colors', icon: Palette, label: 'Theme colors', featureKey: 'setting' },
     ],
   },
 ];
+
+function resolveMenuGroups(featureMap: FeatureMap | undefined): typeof menuGroups {
+  return menuGroups
+    .map(group => ({
+      ...group,
+      items: group.items.flatMap(item => {
+        if (isNavDropdown(item)) {
+          const children = item.children
+            .filter(ch => featureIsActive(featureMap, ch.featureKey))
+            .map(ch => ({
+              ...ch,
+              label: featureLabel(featureMap, ch.featureKey, ch.label),
+            }));
+          if (!children.length) return [];
+          return [
+            {
+              ...item,
+              label: featureLabel(featureMap, item.featureKey, item.label),
+              children,
+            },
+          ];
+        }
+        if (!featureIsActive(featureMap, item.featureKey)) return [];
+        return [{ ...item, label: featureLabel(featureMap, item.featureKey, item.label) }];
+      }),
+    }))
+    .filter(group => group.items.length > 0);
+}
 
 function flattenMenuForMobile(groups: typeof menuGroups): { to: string; label: string; icon: LucideIcon }[] {
   return groups.flatMap(g =>
@@ -143,8 +181,6 @@ function flattenMenuForMobile(groups: typeof menuGroups): { to: string; label: s
     }),
   );
 }
-
-const mobileMenuFlat = flattenMenuForMobile(menuGroups);
 
 function navMatches(queryNorm: string, text: string) {
   if (!queryNorm) return true;
@@ -246,7 +282,7 @@ function AdminSidebar({
       style={{ backgroundColor: colors.bgAdminSidebar }}
     >
       <div className="h-16 flex items-center px-5 gap-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-        <img src="/logo.webp" alt="ATOZ" className="h-8 brightness-0 invert" loading="lazy" />
+        <img src="/logo.webp" alt="Ecommerce" className="h-8 brightness-0 invert" loading="lazy" />
         {mobile && (
           <button type="button" className="ml-auto" onClick={onNavigate}>
             <X size={20} color={colors.white} />
@@ -370,7 +406,13 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const orderAlerts = orderAlertsQuery.data ?? [];
   const alertCount = orderAlerts.length;
 
-  const filteredMenuGroups = useMemo(() => filterMenuGroups(menuGroups, navMenuSearch), [navMenuSearch]);
+  const { map: featureMap } = useFeatureSettings();
+  const resolvedMenuGroups = useMemo(() => resolveMenuGroups(featureMap), [featureMap]);
+  const filteredMenuGroups = useMemo(
+    () => filterMenuGroups(resolvedMenuGroups, navMenuSearch),
+    [resolvedMenuGroups, navMenuSearch],
+  );
+  const mobileMenuFlat = useMemo(() => flattenMenuForMobile(resolvedMenuGroups), [resolvedMenuGroups]);
 
   useEffect(() => {
     if (!navMenuSearch.trim()) return;
@@ -535,7 +577,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           <div className="relative shrink-0" ref={notifWrapRef}>
             <button
               type="button"
-              className="relative p-2 rounded-lg transition-colors hover:bg-slate-100"
+              className="relative p-2 rounded-lg transition-colors hover:bg-pink-100"
               aria-expanded={notifOpen}
               aria-haspopup="dialog"
               aria-label={alertCount ? `${alertCount} order alerts` : 'Order alerts'}
@@ -694,7 +736,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
                 <Link
                   to="/admin/profile"
                   role="menuitem"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-left hover:bg-slate-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-left hover:bg-pink-50"
                   style={{ color: colors.textPrimary }}
                   onClick={() => setProfileMenuOpen(false)}
                 >
@@ -703,7 +745,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
                 <Link
                   to="/admin/change-password"
                   role="menuitem"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-left hover:bg-slate-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-left hover:bg-pink-50"
                   style={{ color: colors.textPrimary }}
                   onClick={() => setProfileMenuOpen(false)}
                 >

@@ -116,7 +116,7 @@ class WebPushToken(TimeStampedModel):
 
 
 class Setting(TimeStampedModel):
-    site_name = models.CharField(max_length=200, default="ATOZ Store")
+    site_name = models.CharField(max_length=200, default="Ecommerce Store")
     site_meta_description = models.TextField(
         blank=True,
         default="",
@@ -169,6 +169,11 @@ class Setting(TimeStampedModel):
         decimal_places=2,
         default=20000,
         help_text="Orders with subtotal at or above this amount get shipping fee 0.",
+    )
+    color_json = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Storefront and admin theme overrides (camelCase keys, e.g. primary, textPrimary).",
     )
 
     def __str__(self):
@@ -923,6 +928,50 @@ class ContactMessage(TimeStampedModel):
         return f"{self.name} - {self.subject}"
 
 
+class BookingType(TimeStampedModel):
+    name = models.CharField(max_length=120, unique=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+
+    def __str__(self):
+        return self.name
+
+
+class Booking(TimeStampedModel):
+    class StatusChoices(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
+        COMPLETED = "completed", "Completed"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="bookings",
+    )
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    date = models.DateField()
+    time = models.TimeField()
+    status = models.CharField(max_length=20, choices=StatusChoices.choices, default=StatusChoices.PENDING)
+    reject_reason = models.TextField(blank=True)
+    booking_type = models.ForeignKey(BookingType, on_delete=models.PROTECT, related_name="bookings")
+
+    class Meta:
+        ordering = ["-date", "-time", "-id"]
+
+    def clean(self):
+        if self.status == self.StatusChoices.REJECTED and not (self.reject_reason or "").strip():
+            raise ValidationError({"reject_reason": "Reject reason is required when status is rejected."})
+
+    def __str__(self):
+        return f"Booking #{self.id} - {self.name} ({self.date})"
+
+
 class FaqEntry(TimeStampedModel):
     """Homepage FAQ items (managed in admin)."""
 
@@ -988,3 +1037,31 @@ class PointsTransaction(TimeStampedModel):
 
     def __str__(self):
         return f"{self.user} - {self.points} ({self.type})"
+
+
+class FeatureSetting(models.Model):
+    """Toggle and label storefront/admin UI modules (managed in Django admin only)."""
+
+    model_name = models.CharField(
+        max_length=64,
+        unique=True,
+        help_text="Lowercase module key, e.g. product, flashdeal, blogpost.",
+    )
+    label = models.CharField(
+        max_length=120,
+        blank=True,
+        help_text="Custom label in admin sidebar and storefront. Leave blank for the default UI label.",
+    )
+    is_active = models.BooleanField(default=True)
+    in_navbar = models.BooleanField(
+        default=False,
+        help_text="When active, show this module in the storefront header/mobile nav.",
+    )
+
+    class Meta:
+        ordering = ("model_name",)
+        verbose_name = "Feature setting"
+        verbose_name_plural = "Feature settings"
+
+    def __str__(self):
+        return self.label.strip() or self.model_name

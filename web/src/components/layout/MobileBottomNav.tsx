@@ -1,16 +1,18 @@
+import { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Home, ShoppingBag, Zap, Heart, User } from "lucide-react";
 import colors from "@/constants/colors";
 import { apiGet } from "@/lib/api";
 import { isCustomerSession } from "@/lib/auth";
+import { featureIsActive, featureLabel, useFeatureSettings } from "@/lib/featureSettings";
 
-const tabs = [
-  { to: "/", icon: Home, label: "Home" },
-  { to: "/cart", icon: ShoppingBag, label: "Cart" },
-  { to: "/flash-deals", icon: Zap, label: "Deals" },
-  { to: "/account/wishlist", icon: Heart, label: "Wishlist" },
-  { to: "/account", icon: User, label: "Account" },
+const baseTabs = [
+  { to: "/", icon: Home, label: "Home", featureKey: "" },
+  { to: "/cart", icon: ShoppingBag, label: "Cart", featureKey: "" },
+  { to: "/flash-deals", icon: Zap, label: "Deals", featureKey: "flashdeal" },
+  { to: "/account/wishlist", icon: Heart, label: "Wishlist", featureKey: "" },
+  { to: "/account", icon: User, label: "Account", featureKey: "" },
 ];
 
 const MobileBottomNav = () => {
@@ -31,6 +33,18 @@ const MobileBottomNav = () => {
   });
   const cartCount = cartCountData?.count ?? 0;
   const wishCount = isCustomerSession() ? (wishCountData?.count ?? 0) : 0;
+  const { map: featureMap } = useFeatureSettings();
+  const tabs = useMemo(
+    () =>
+      baseTabs
+        .filter(tab => !tab.featureKey || featureIsActive(featureMap, tab.featureKey))
+        .map(tab => ({
+          ...tab,
+          label: tab.featureKey ? featureLabel(featureMap, tab.featureKey, tab.label) : tab.label,
+        })),
+    [featureMap],
+  );
+  const dealsTabIndex = tabs.findIndex(t => t.to === "/flash-deals");
 
   if (isAdmin) return null;
 
@@ -39,7 +53,7 @@ const MobileBottomNav = () => {
       <div className="flex h-16">
         {tabs.map((tab, idx) => {
           const isActive = tab.to === "/" ? location.pathname === "/" : location.pathname.startsWith(tab.to);
-          const isCenter = idx === 2;
+          const isCenter = dealsTabIndex >= 0 && idx === dealsTabIndex;
           const showCartBadge = tab.to === "/cart" && cartCount > 0;
           const showWishBadge = tab.to === "/account/wishlist" && wishCount > 0;
           return (

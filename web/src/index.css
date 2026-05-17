@@ -6,82 +6,83 @@
 
 @layer base {
   :root {
-    --color-primary: #0EA5E9;
-    --color-primary-hover: #0284C7;
-    --color-primary-light: #F0F9FF;
-    --color-primary-dark: #075985;
-    --color-secondary: #0F172A;
-    --color-secondary-light: #1E293B;
-    --color-accent: #F59E0B;
-    --color-accent-light: #FFFBEB;
+    --color-primary: #EC4899;
+    --color-primary-hover: #DB2777;
+    --color-primary-light: #FDF2F8;
+    --color-primary-dark: #9D174D;
+    --color-secondary: #831843;
+    --color-secondary-light: #9D174D;
+    --color-accent: #F472B6;
+    --color-accent-light: #FCE7F3;
     --color-white: #FFFFFF;
-    --color-gray-50: #F8FAFC;
-    --color-gray-100: #F1F5F9;
-    --color-gray-200: #E2E8F0;
-    --color-gray-300: #CBD5E1;
-    --color-gray-400: #94A3B8;
-    --color-gray-500: #64748B;
-    --color-gray-600: #475569;
-    --color-gray-700: #334155;
-    --color-gray-800: #1E293B;
-    --color-gray-900: #0F172A;
-    --color-black: #020617;
+    --color-gray-50: #FFF5F7;
+    --color-gray-100: #FDF2F8;
+    --color-gray-200: #FCE7F3;
+    --color-gray-300: #FBCFE8;
+    --color-gray-400: #F9A8D4;
+    --color-gray-500: #D16B8A;
+    --color-gray-600: #BE185D;
+    --color-gray-700: #9D174D;
+    --color-gray-800: #831843;
+    --color-gray-900: #500724;
+    --color-black: #3B051F;
     --color-success: #16A34A;
     --color-success-light: #DCFCE7;
+    --color-free-gift-banner-gradient: linear-gradient(90deg, #F9A8D4, #DB2777);
     --color-warning: #D97706;
     --color-warning-light: #FEF3C7;
     --color-error: #DC2626;
     --color-error-light: #FEE2E2;
-    --color-info: #0EA5E9;
-    --color-info-light: #F0F9FF;
-    --color-bg-page: #F8FAFC;
+    --color-info: #EC4899;
+    --color-info-light: #FDF2F8;
+    --color-bg-page: #FFF5F7;
     --color-bg-card: #FFFFFF;
-    --color-bg-admin-page: #F1F5F9;
-    --color-bg-admin-sidebar: #0F172A;
-    --color-bg-admin-header: #FFFFFF;
-    --color-text-primary: #0F172A;
-    --color-text-secondary: #64748B;
-    --color-text-muted: #94A3B8;
+    --color-bg-admin-page: #FDF2F8;
+    --color-bg-admin-sidebar: #831843;
+    --color-bg-admin-header: #FFFBFC;
+    --color-text-primary: #500724;
+    --color-text-secondary: #9D174D;
+    --color-text-muted: #D16B8A;
     --color-text-inverse: #FFFFFF;
-    --color-text-link: #0EA5E9;
-    --color-border: #E2E8F0;
-    --color-border-focus: #0EA5E9;
-    --color-overlay: rgba(0,0,0,0.5);
-    --color-overlay-light: rgba(0,0,0,0.1);
-    --color-mobile-bottom-bar: #FFFFFF;
-    --color-mobile-nav-active: #0EA5E9;
-    --color-mobile-nav-inactive: #94A3B8;
+    --color-text-link: #DB2777;
+    --color-border: #FBCFE8;
+    --color-border-focus: #EC4899;
+    --color-overlay: rgba(59, 5, 31, 0.45);
+    --color-overlay-light: rgba(236, 72, 153, 0.12);
+    --color-mobile-bottom-bar: #FFFBFC;
+    --color-mobile-nav-active: #EC4899;
+    --color-mobile-nav-inactive: #F9A8D4;
 
-    /* shadcn compat */
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    /* shadcn compat — cosmetic pink */
+    --background: 356 100% 97%;
+    --foreground: 336 78% 17%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 336 78% 17%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 199 89% 48%;
+    --popover-foreground: 336 78% 17%;
+    --primary: 330 81% 60%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 222 47% 11%;
+    --secondary: 336 65% 30%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 38 92% 50%;
-    --accent-foreground: 222 47% 11%;
+    --muted: 330 60% 96%;
+    --muted-foreground: 330 35% 45%;
+    --accent: 330 86% 70%;
+    --accent-foreground: 336 78% 17%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 199 89% 48%;
+    --border: 330 70% 90%;
+    --input: 330 70% 90%;
+    --ring: 330 81% 60%;
     --radius: 0.75rem;
 
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 90%;
-    --sidebar-primary: 199 89% 48%;
+    --sidebar-background: 336 65% 30%;
+    --sidebar-foreground: 330 40% 96%;
+    --sidebar-primary: 330 81% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 33% 17%;
-    --sidebar-accent-foreground: 210 40% 90%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 199 89% 48%;
+    --sidebar-accent: 336 55% 24%;
+    --sidebar-accent-foreground: 330 40% 96%;
+    --sidebar-border: 336 50% 26%;
+    --sidebar-ring: 330 81% 60%;
   }
 
   * {
@@ -159,23 +160,23 @@
 }
 
 .glass-dark {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(131, 24, 67, 0.65);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 /* Premium shadows */
 .shadow-premium {
-  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 24px -4px rgba(131, 24, 67, 0.1), 0 1px 2px rgba(131, 24, 67, 0.06);
 }
 
 .shadow-premium-lg {
-  box-shadow: 0 8px 40px -8px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8px 40px -8px rgba(131, 24, 67, 0.14), 0 2px 4px rgba(131, 24, 67, 0.06);
 }
 
 .shadow-banner {
-  box-shadow: 0 12px 48px -12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 12px 48px -12px rgba(131, 24, 67, 0.18);
 }
 
 /* Hover underline animation */
@@ -243,7 +244,7 @@ html {
 }
 
 /*
- * Tidio: compact bottom-right dock (custom ATOZ bubble opens the widget).
+ * Tidio: compact bottom-right dock (custom Ecommerce bubble opens the widget).
  * If a Tidio update changes DOM, adjust selectors in their devtools and update here.
  */
 html body #tidio-chat {

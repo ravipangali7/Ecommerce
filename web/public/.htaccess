@@ -1,4 +1,4 @@
-# A TO Z storefront — Apache / LiteSpeed (cPanel) document root
+# Ecommerce storefront — Apache / LiteSpeed (cPanel) document root
 # Vite copies this file from public/ → dist/ on build. Deploy dist/.htaccess with the site.
 
 <IfModule mod_rewrite.c>
@@ -11,7 +11,7 @@
   # ---------------------------------------------------------------------------
   <IfModule mod_proxy.c>
     RewriteCond %{REQUEST_URI} ^/api/
-    RewriteRule ^api/(.*)$ https://api.atozmobilenp.com/api/$1 [P,QSA,L]
+    RewriteRule ^api/(.*)$ http://127.0.0.1:8000/api/$1 [P,QSA,L]
   </IfModule>
 
   # ---------------------------------------------------------------------------

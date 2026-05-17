@@ -10,9 +10,9 @@ class Command(BaseCommand):
 
         users_to_seed = [
             {
-                "email": "admin@atoz.local",
+                "email": "admin@Ecommerce.local",
                 "username": "admin",
-                "first_name": "ATOZ",
+                "first_name": "Ecommerce",
                 "last_name": "Admin",
                 "role": User.RoleChoices.ADMIN,
                 "is_staff": True,
@@ -20,7 +20,7 @@ class Command(BaseCommand):
                 "phone": "9800000000",
             },
             {
-                "email": "customer1@atoz.local",
+                "email": "customer1@Ecommerce.local",
                 "username": "customer1",
                 "first_name": "Demo",
                 "last_name": "Customer",
@@ -30,7 +30,7 @@ class Command(BaseCommand):
                 "phone": "9811111111",
             },
             {
-                "email": "customer2@atoz.local",
+                "email": "customer2@Ecommerce.local",
                 "username": "customer2",
                 "first_name": "Sample",
                 "last_name": "Buyer",

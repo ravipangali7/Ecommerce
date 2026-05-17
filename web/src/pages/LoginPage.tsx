@@ -210,7 +210,7 @@ const LoginPage = () => {
           )}
         </form>
         <p className="text-sm mt-4 text-center" style={{ color: colors.textSecondary }}>
-          New to ATOZ? <Link to="/register" style={{ color: colors.primary }}>Create your account</Link>
+          New to Ecommerce? <Link to="/register" style={{ color: colors.primary }}>Create your account</Link>
         </p>
       </div>
     </WebsiteLayout>

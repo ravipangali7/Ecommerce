@@ -1,4 +1,4 @@
-const KEY = "atoz_cart_session";
+const KEY = "Ecommerce_cart_session";
 
 export function getSessionCartId(): string {
   let id = localStorage.getItem(KEY);

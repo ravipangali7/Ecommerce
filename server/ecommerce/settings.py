@@ -133,19 +133,17 @@ TEMPLATES = [
 WSGI_APPLICATION = 'ecommerce.wsgi.application'
 
 
-# Database
+# Database (PyMySQL — see ecommerce/__init__.py)
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'atozmobilenp_atozmobilenp',
-        'USER': 'atozmobilenp_atozmobilenp',
-        'PASSWORD': 'dbpassword@2',
-        # 'USER': 'root',
-        # 'PASSWORD': '12345678',
-        'HOST': 'localhost',
-        'PORT': '3306',
+        'NAME': os.environ.get('DB_NAME', 'ecommerce'),
+        'USER': os.environ.get('DB_USER', 'root'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+        'PORT': os.environ.get('DB_PORT', '3306'),
         'OPTIONS': {
             'charset': 'utf8mb4',
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
@@ -199,7 +197,7 @@ AUTH_USER_MODEL = "core.User"
 
 # Public storefront origin (no trailing slash). Used for product share landing redirects and og:url fallbacks.
 # STOREFRONT_PUBLIC_URL = "http://127.0.0.1:8080"
-STOREFRONT_PUBLIC_URL = "https://atozmobilenp.com"
+STOREFRONT_PUBLIC_URL = "https://Ecommercemobilenp.com"
 
 # Firebase Admin (FCM sends) — service account JSON readable by the server process (firebase.md §1.1, §2.A).
 _firebase_cred_env = (os.environ.get("FIREBASE_CREDENTIALS_PATH") or "").strip()
@@ -220,7 +218,7 @@ SMTP_USE_SSL = False
 SMTP_FALLBACK_USERNAME = "jhalakravi7@gmail.com"
 SMTP_FALLBACK_PASSWORD = "ibidizfnxgtdpywm"
 SMTP_FALLBACK_FROM_EMAIL = "jhalakravi7@gmail.com"
-SMTP_FALLBACK_FROM_NAME = "ATOZ Store"
+SMTP_FALLBACK_FROM_NAME = "Ecommerce Store"
 
 # Nepal Can Move (NCM) — https://github.com/pralhadstha/nepalcan-php-sdk
 # API lives on portal (prod) or demo (sandbox). https://nepalcanmove.com is the marketing site only — not the REST API.
@@ -228,7 +226,7 @@ SMTP_FALLBACK_FROM_NAME = "ATOZ Store"
 NCM_API_BASE_URL = "https://portal.nepalcanmove.com"
 NCM_API_TOKEN = "58ac313fe5c7c8219bd70e3bd9c09d2786e51257"
 # Must match the `secret` query param on your registered webhook URL in the NCM portal.
-NCM_WEBHOOK_SECRET = "atoZ-ncm-webhook-secret-change-in-dashboard-if-needed"
+NCM_WEBHOOK_SECRET = "Ecommerce-ncm-webhook-secret-change-in-dashboard-if-needed"
 # NCM docs do not require any specific User-Agent for webhook delivery.
 NCM_WEBHOOK_VALIDATE_USER_AGENT = False
 # Emergency bypass for NCM portal tests only — keep False in production once URL passes.

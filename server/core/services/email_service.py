@@ -74,7 +74,7 @@ def _setting() -> Setting:
     s = Setting.objects.first()
     if s:
         return s
-    return Setting.objects.create(site_name="ATOZ Store")
+    return Setting.objects.create(site_name="Ecommerce Store")
 
 
 def _parse_admin_emails(raw: str | None) -> list[str]:
@@ -85,7 +85,7 @@ def _parse_admin_emails(raw: str | None) -> list[str]:
 
 
 def _site_name() -> str:
-    return (_setting().site_name or "ATOZ Store").strip()
+    return (_setting().site_name or "Ecommerce Store").strip()
 
 
 def _smtp_connection(setting: Setting):

@@ -1,7 +1,7 @@
 import { FCM_LAST_SENT_TOKEN_KEY } from "@/lib/firebaseWebConfig";
 
-const ACCESS = "atoz_access";
-const REFRESH = "atoz_refresh";
+const ACCESS = "Ecommerce_access";
+const REFRESH = "Ecommerce_refresh";
 
 /** Prefer localStorage so the session survives browser restarts until explicit logout. */
 function readToken(key: string): string | null {

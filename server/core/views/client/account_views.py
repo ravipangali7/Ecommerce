@@ -5,15 +5,19 @@ from decimal import Decimal, ROUND_UP
 import logging
 from uuid import uuid4
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.dateparse import parse_date, parse_time
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from core.api_json import (
+    booking_customer_dict,
+    booking_type_admin_dict,
     emi_application_dict,
     order_detail_dict,
     points_transaction_dict,
@@ -27,6 +31,8 @@ from core.api_json import (
 )
 from core.cart_variant_pricing import pricing_for_cart_line
 from core.models import (
+    Booking,
+    BookingType,
     EmiApplication,
     Order,
     OrderItem,
@@ -95,6 +101,7 @@ def account_dashboard_summary(request):
             "wishlistCount": Wishlist.objects.filter(customer=u).count(),
             "points": u.points,
             "prebookingsCount": PreBooking.objects.filter(customer=u).count(),
+            "bookingsCount": Booking.objects.filter(user=u).count(),
             "emiCount": EmiApplication.objects.filter(customer=u).count(),
             "pendingRefunds": Refund.objects.filter(customer=u, status=Refund.StatusChoices.PENDING).count(),
             "referralsCount": Referral.objects.filter(referrer=u).count(),
@@ -505,6 +512,80 @@ def emi_detail(request, pk: int):
         customer=request.user,
     )
     return Response(emi_application_dict(e, request))
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def customer_booking_types(request):
+    qs = BookingType.objects.all().order_by("name", "id")
+    return Response([booking_type_admin_dict(bt) for bt in qs])
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def customer_booking_list(request):
+    u = request.user
+    if request.method == "GET":
+        qs = Booking.objects.filter(user=u).select_related("booking_type").order_by("-date", "-time", "-id")
+        return Response([booking_customer_dict(b) for b in qs])
+
+    data = request.data
+    name = str(data.get("name") or u.get_full_name() or u.email or "").strip()
+    email = str(data.get("email") or u.email or "").strip()
+    if not name:
+        return Response({"name": ["Required"]}, status=400)
+    if not email:
+        return Response({"email": ["Required"]}, status=400)
+    raw_date = data.get("date")
+    parsed_date = parse_date(str(raw_date).strip()) if raw_date else None
+    if not parsed_date:
+        return Response({"date": ["Valid date required (YYYY-MM-DD)"]}, status=400)
+    raw_time = data.get("time")
+    parsed_time = parse_time(str(raw_time).strip()) if raw_time else None
+    if not parsed_time:
+        return Response({"time": ["Valid time required (HH:MM)"]}, status=400)
+    try:
+        bt_id = int(data.get("bookingTypeId"))
+    except (TypeError, ValueError):
+        bt_id = 0
+    if not bt_id or not BookingType.objects.filter(pk=bt_id).exists():
+        return Response({"bookingTypeId": ["Valid booking type required"]}, status=400)
+
+    booking = Booking(
+        user=u,
+        name=name[:120],
+        email=email,
+        date=parsed_date,
+        time=parsed_time,
+        booking_type_id=bt_id,
+        status=Booking.StatusChoices.PENDING,
+    )
+    try:
+        booking.full_clean()
+    except ValidationError as exc:
+        return Response(exc.message_dict, status=400)
+    booking.save()
+    booking = Booking.objects.select_related("booking_type").get(pk=booking.pk)
+    return Response(booking_customer_dict(booking), status=201)
+
+
+@api_view(["GET", "PATCH"])
+@permission_classes([IsAuthenticated])
+def customer_booking_detail(request, pk: int):
+    booking = get_object_or_404(
+        Booking.objects.select_related("booking_type"),
+        pk=pk,
+        user=request.user,
+    )
+    if request.method == "GET":
+        return Response(booking_customer_dict(booking))
+    want = str(request.data.get("status") or "").strip().lower()
+    if want == Booking.StatusChoices.CANCELLED and booking.status == Booking.StatusChoices.PENDING:
+        booking.status = Booking.StatusChoices.CANCELLED
+        booking.save(update_fields=["status", "updated_at"])
+        booking.refresh_from_db()
+        return Response(booking_customer_dict(booking))
+    return Response({"detail": "Only pending bookings can be cancelled."}, status=400)
 
 
 @api_view(["GET", "PATCH"])

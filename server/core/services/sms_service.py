@@ -16,7 +16,7 @@ from core.models import Order, PreBooking, Setting
 logger = logging.getLogger(__name__)
 
 # Shown on customer-facing transactional SMS (order, pre-booking, etc.).
-SMS_BRAND = "A to Z Mobile Nepal"
+SMS_BRAND = "Ecommerce"
 
 # Excel Media SMS sits behind Cloudflare; default Python urllib User-Agent triggers 403 / error 1010.
 _SMS_GATEWAY_HEADERS = {

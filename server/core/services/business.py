@@ -39,7 +39,7 @@ def _get_setting_for_update():
     setting = Setting.objects.select_for_update().first()
     if setting:
         return setting
-    return Setting.objects.create(site_name="ATOZ Store")
+    return Setting.objects.create(site_name="Ecommerce Store")
 
 
 @transaction.atomic

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Phone, Mail, MapPin, Shield, Truck, CreditCard, HeadphonesIcon } from "lucide-react";
@@ -13,6 +14,7 @@ import {
   FALLBACK_SITE_NAME,
   type StorefrontPublicSettings,
 } from "@/lib/storefrontSettings";
+import { featureIsActive, featureLabel, useFeatureSettings } from "@/lib/featureSettings";
 
 type PageRow = { id: number; title: string; slug: string; inFooter?: boolean };
 type CategoryRow = { id: number; name: string; slug: string; featured?: boolean };
@@ -53,20 +55,28 @@ const Footer = () => {
   })();
   const freeShippingAboveLabel = formatPrice(freeShippingAbove);
 
-  const emiCalculatorLink = { to: "/emi-calculator", label: "EMI Calculator" };
-  const blogLink = { to: "/blog", label: "Blog" };
-  const footerPageLinks = footerPages.map(p => ({ to: `/page/${p.slug}`, label: p.title }));
-  const recentlyViewedLink = { to: "/account/recently-viewed", label: "Recently Viewed" };
-  const quickLinks = footerPageLinks.length
-    ? [emiCalculatorLink, blogLink, recentlyViewedLink, ...footerPageLinks]
-    : [
-        emiCalculatorLink,
-        blogLink,
-        recentlyViewedLink,
-        { to: "/contact", label: "Contact" },
+  const { map: featureMap } = useFeatureSettings();
+  const quickLinks = useMemo(() => {
+    const optional: { to: string; label: string; featureKey?: string }[] = [
+      { to: "/emi-calculator", label: "EMI Calculator", featureKey: "emicalculator" },
+      { to: "/blog", label: "Blog", featureKey: "blogpost" },
+      { to: "/account/recently-viewed", label: "Recently Viewed" },
+      ...footerPages.map(p => ({ to: `/page/${p.slug}`, label: p.title })),
+    ];
+    if (!footerPages.length) {
+      optional.push(
+        { to: "/contact", label: "Contact", featureKey: "contact" },
         { to: "/page/privacy", label: "Privacy Policy" },
         { to: "/page/terms", label: "Terms & Conditions" },
-      ];
+      );
+    }
+    return optional
+      .filter(link => !link.featureKey || featureIsActive(featureMap, link.featureKey))
+      .map(link => ({
+        to: link.to,
+        label: link.featureKey ? featureLabel(featureMap, link.featureKey, link.label) : link.label,
+      }));
+  }, [featureMap, footerPages]);
 
   const footerCats = categories.filter(c => c.featured === true);
 
@@ -122,7 +132,7 @@ const Footer = () => {
               <Link
                 key={link.to}
                 to={link.to}
-                className="block py-1.5 text-sm transition-colors hover:text-sky-400"
+                className="block py-1.5 text-sm transition-colors hover:text-pink-400"
                 style={{ color: colors.gray400 }}
               >
                 {link.label}
@@ -139,7 +149,7 @@ const Footer = () => {
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="block py-1.5 text-sm transition-colors hover:text-sky-400"
+                  className="block py-1.5 text-sm transition-colors hover:text-pink-400"
                   style={{ color: colors.gray400 }}
                 >
                   {cat.name}

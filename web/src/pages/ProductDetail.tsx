@@ -678,7 +678,7 @@ const ProductDetail = () => {
     <WebsiteLayout>
       <div className="max-w-[1280px] mx-auto px-4 py-4">
         <div className="flex items-center gap-1 text-xs mb-4" style={{ color: colors.textMuted }}>
-          <Link to="/" className="transition-colors hover:text-sky-500" style={{ color: colors.primary }}>Home</Link> <ChevronRight size={12} />
+          <Link to="/" className="transition-colors hover:text-pink-500" style={{ color: colors.primary }}>Home</Link> <ChevronRight size={12} />
           {product.category && <><Link to={`/category/${product.category.slug}`} style={{ color: colors.primary }}>{product.category.name}</Link> <ChevronRight size={12} /></>}
           <span style={{ color: colors.textPrimary }}>{product.name}</span>
         </div>

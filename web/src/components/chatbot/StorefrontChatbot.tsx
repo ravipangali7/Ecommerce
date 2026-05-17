@@ -5,8 +5,8 @@ import { apiGet } from "@/lib/api";
 import type { StorefrontPublicSettings } from "@/lib/storefrontSettings";
 import { resolveTidioScriptSrc } from "./chatbotEnv";
 
-const SCRIPT_ID = "atoz-chatbot-tidio";
-const SCRIPT_SNIPPET_CONTAINER_ID = "atoz-chatbot-script-snippet";
+const SCRIPT_ID = "Ecommerce-chatbot-tidio";
+const SCRIPT_SNIPPET_CONTAINER_ID = "Ecommerce-chatbot-script-snippet";
 
 function resolveScriptSrcFromSetting(chatbotScript: string): string {
   const trimmed = chatbotScript.trim();
