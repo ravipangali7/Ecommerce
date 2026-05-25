@@ -678,7 +678,7 @@ const ProductDetail = () => {
     <WebsiteLayout>
       <div className="max-w-[1280px] mx-auto px-4 py-4">
         <div className="flex items-center gap-1 text-xs mb-4" style={{ color: colors.textMuted }}>
-          <Link to="/" className="transition-colors hover:text-pink-500" style={{ color: colors.primary }}>Home</Link> <ChevronRight size={12} />
+          <Link to="/" className="transition-colors hover:opacity-80" style={{ color: colors.primary }}>Home</Link> <ChevronRight size={12} />
           {product.category && <><Link to={`/category/${product.category.slug}`} style={{ color: colors.primary }}>{product.category.name}</Link> <ChevronRight size={12} /></>}
           <span style={{ color: colors.textPrimary }}>{product.name}</span>
         </div>
@@ -745,7 +745,7 @@ const ProductDetail = () => {
                   style={{ border: i === currentImage ? `2px solid ${colors.primary}` : `1px solid ${colors.border}` }}
                   onClick={() => setCurrentImage(i)}
                 >
-                  <img src={img} alt="" className="w-full h-full object-contain p-2" loading="lazy" />
+                  <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
                 </button>
               ))}
             </div>
@@ -790,7 +790,7 @@ const ProductDetail = () => {
               >
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center" style={{ backgroundColor: colors.white, border: `1px solid ${colors.border}` }}>
                   {product.freeProduct.image ? (
-                    <img src={product.freeProduct.image} alt="" className="w-full h-full object-contain p-1.5" loading="lazy" />
+                    <img src={product.freeProduct.image} alt="" className="w-full h-full object-cover" loading="lazy" />
                   ) : (
                     <Gift size={24} style={{ color: colors.accent }} />
                   )}

@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import WebsiteLayout from "@/components/layout/WebsiteLayout";
 import colors from "@/constants/colors";
 import { apiGoogleLogin, apiLogin } from "@/lib/api";
-import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from "@/config/googleAuth";
+import { GOOGLE_CLIENT_ID } from "@/config/googleAuth";
 
 type GoogleCredentialPayload = {
   sub: string;
@@ -64,7 +64,7 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [googleReady, setGoogleReady] = useState(false);
-  const googleConfigured = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
+  const googleConfigured = Boolean(GOOGLE_CLIENT_ID);
   const googleButtonRef = useRef<HTMLDivElement | null>(null);
   const googleInitializedRef = useRef(false);
 

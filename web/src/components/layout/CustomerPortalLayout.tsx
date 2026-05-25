@@ -6,6 +6,7 @@ import WebsiteLayout from '@/components/layout/WebsiteLayout';
 import colors from '@/constants/colors';
 import { apiGet, apiLogout } from '@/lib/api';
 import { featureIsActive, featureLabel, useFeatureSettings } from '@/lib/featureSettings';
+import { useIsCosmeticTheme } from '@/hooks/useStorefrontTheme';
 
 const baseMenuItems = [
   { section: 'My Account', items: [
@@ -46,6 +47,7 @@ const CustomerPortalLayout = ({ children }: { children: React.ReactNode }) => {
   const displayName = [me?.firstName, me?.lastName].filter(Boolean).join(' ') || me?.email || 'Account';
   const initial = (me?.firstName || me?.email || '?').charAt(0).toUpperCase();
   const { map: featureMap } = useFeatureSettings();
+  const isCosmetic = useIsCosmeticTheme();
   const menuItems = useMemo(
     () =>
       baseMenuItems
@@ -71,7 +73,7 @@ const CustomerPortalLayout = ({ children }: { children: React.ReactNode }) => {
         <div className="flex gap-6">
           {/* Desktop sidebar */}
           <aside className="hidden md:block w-[240px] flex-shrink-0">
-            <div className="sticky top-20 rounded-xl p-4" style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}>
+            <div className={`sticky top-20 p-4 ${isCosmetic ? "rounded-2xl shadow-premium" : "rounded-xl"}`} style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}>
               <div className="flex items-center gap-3 mb-4 pb-4" style={{ borderBottom: `1px solid ${colors.border}` }}>
                 {me?.profilePhoto ? (
                   <img src={me.profilePhoto} alt="" className="w-12 h-12 rounded-full object-cover flex-shrink-0" loading="lazy" />
@@ -87,7 +89,7 @@ const CustomerPortalLayout = ({ children }: { children: React.ReactNode }) => {
               </div>
               {menuItems.map((group, gi) => (
                 <div key={gi} className="mb-2">
-                  {group.section && <p className="text-[10px] uppercase font-semibold tracking-wider px-3 py-2" style={{ color: colors.textMuted }}>{group.section}</p>}
+                  {group.section && <p className="text-[10px] uppercase font-semibold tracking-wider px-3 py-2" style={{ color: isCosmetic ? colors.primary : colors.textMuted }}>{group.section}</p>}
                   {group.items.map(item => {
                     const active = item.exact ? location.pathname === item.to : location.pathname.startsWith(item.to) && item.to !== '/account';
                     const isExactDashboard = item.to === '/account' && location.pathname === '/account';

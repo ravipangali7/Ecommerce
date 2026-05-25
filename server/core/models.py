@@ -175,6 +175,23 @@ class Setting(TimeStampedModel):
         blank=True,
         help_text="Storefront and admin theme overrides (camelCase keys, e.g. primary, textPrimary).",
     )
+    STOREFRONT_THEME_GENERAL = "general"
+    STOREFRONT_THEME_COSMETIC = "cosmetic"
+    STOREFRONT_THEME_CHOICES = [
+        (STOREFRONT_THEME_GENERAL, "General (blue)"),
+        (STOREFRONT_THEME_COSMETIC, "Cosmetic (pink)"),
+    ]
+    storefront_theme = models.CharField(
+        max_length=20,
+        choices=STOREFRONT_THEME_CHOICES,
+        default=STOREFRONT_THEME_GENERAL,
+        help_text="Storefront layout and default color palette (general or cosmetic).",
+    )
+    nav_json = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Storefront header navigation tree (order, active/inactive, nested submenus).",
+    )
 
     def __str__(self):
         return self.site_name

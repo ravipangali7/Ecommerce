@@ -30,6 +30,19 @@ export type StorefrontPublicSettings = {
   freeShippingAbove?: string;
   /** Theme overrides from Setting.color_json (camelCase keys). */
   colorJson?: Record<string, string>;
+  /** Storefront layout palette: general | cosmetic */
+  storefrontTheme?: "general" | "cosmetic";
+  /** Resolved header navigation tree from Setting.nav_json */
+  navTree?: ResolvedNavItem[];
+};
+
+export type ResolvedNavItem = {
+  id: string;
+  label: string;
+  href: string;
+  hot?: boolean;
+  icon?: "gift";
+  children?: ResolvedNavItem[];
 };
 
 export const FALLBACK_SITE_NAME = "Ecommerce Mobile";

@@ -23,7 +23,15 @@ export type ListFilterSpec = {
 
 /** Backend `resource` for `/admin/slug-check/` plus the form field used for live slug generation. */
 export type SlugFieldMeta = {
-  resource: "category" | "brand" | "product" | "page" | "blog_category" | "blog_post";
+  resource:
+    | "category"
+    | "brand"
+    | "product"
+    | "page"
+    | "blog_category"
+    | "blog_post"
+    | "sub_category"
+    | "child_category";
   sourceKey: string;
 };
 
@@ -127,7 +135,7 @@ export const categoryConfig: EntityConfig = {
   fields: [
     { type: "text", key: "name", label: "Name" },
     { type: "text", key: "slug", label: "Slug", optional: true },
-    { type: "checkbox", key: "featured", label: "Featured" },
+    { type: "checkbox", key: "featured", label: "Featured (adds to header nav — order in Settings → Navigation)" },
     { type: "checkbox", key: "status", label: "Active" },
     { type: "image", key: "image", label: "Image" },
   ],
@@ -247,7 +255,7 @@ export const pageConfig: EntityConfig = {
     { type: "number", key: "position", label: "Position" },
     { type: "checkbox", key: "status", label: "Published / active" },
     { type: "checkbox", key: "inFooter", label: "Show in footer" },
-    { type: "checkbox", key: "inHeader", label: "Show in header" },
+    { type: "checkbox", key: "inHeader", label: "Show in header (order in Settings → Navigation)" },
     { type: "checkbox", key: "isProductSection", label: "Show product section" },
     {
       type: "fkMulti",
@@ -560,14 +568,26 @@ export const subcategoryConfig: EntityConfig = {
   pathPrefix: "/admin/subcategories",
   listPath: "/admin/subcategories/",
   itemPath: id => `/admin/subcategories/${id}/`,
-  listOnly: true,
+  slugFieldMeta: { resource: "sub_category", sourceKey: "name" },
   columns: [
     { key: "image", label: "", cell: "image" },
     { key: "name", label: "Name", sortBy: "name" },
     { key: "slug", label: "Slug", sortBy: "name" },
-    { key: "categoryId", label: "Category ID" },
+    { key: "categoryName", label: "Category" },
   ],
-  fields: [{ type: "text", key: "name", label: "Name" }],
+  fields: [
+    {
+      type: "fk",
+      key: "categoryId",
+      label: "Parent category",
+      optionsPath: "/admin/categories/",
+      optionValue: "id",
+      optionLabel: "name",
+    },
+    { type: "text", key: "name", label: "Name" },
+    { type: "text", key: "slug", label: "Slug", optional: true },
+    { type: "image", key: "image", label: "Image" },
+  ],
 };
 
 export const childCategoryConfig: EntityConfig = {
@@ -575,12 +595,25 @@ export const childCategoryConfig: EntityConfig = {
   pathPrefix: "/admin/child-categories",
   listPath: "/admin/child-categories/",
   itemPath: id => `/admin/child-categories/${id}/`,
-  listOnly: true,
+  slugFieldMeta: { resource: "child_category", sourceKey: "name" },
   columns: [
     { key: "image", label: "", cell: "image" },
     { key: "name", label: "Name", sortBy: "name" },
     { key: "slug", label: "Slug", sortBy: "name" },
-    { key: "subcategoryId", label: "Subcategory ID" },
+    { key: "subcategoryName", label: "Sub category" },
+    { key: "categoryName", label: "Category" },
   ],
-  fields: [{ type: "text", key: "name", label: "Name" }],
+  fields: [
+    {
+      type: "fk",
+      key: "subcategoryId",
+      label: "Parent sub category",
+      optionsPath: "/admin/subcategories/",
+      optionValue: "id",
+      optionLabel: "name",
+    },
+    { type: "text", key: "name", label: "Name" },
+    { type: "text", key: "slug", label: "Slug", optional: true },
+    { type: "image", key: "image", label: "Image" },
+  ],
 };

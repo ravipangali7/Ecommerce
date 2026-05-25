@@ -1,10 +1,10 @@
 /**
- * JSON API client — default base http://127.0.0.1:8000/api (JWT Bearer).
+ * JSON API client — default base https://api.facialfantasy.com/api (JWT Bearer).
  */
 import { clearTokens, getAccessToken, getRefreshToken, setAccessToken, setTokens } from "@/lib/auth";
 import { getSessionCartId } from "@/lib/sessionCart";
 
-const DEFAULT_API_BASE = "http://127.0.0.1:8000/api";
+const DEFAULT_API_BASE = "https://api.facialfantasy.com/api";
 
 const trimSlash = (s: string) => s.replace(/\/$/, "");
 

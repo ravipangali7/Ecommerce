@@ -15,11 +15,15 @@ import {
   type StorefrontPublicSettings,
 } from "@/lib/storefrontSettings";
 import { featureIsActive, featureLabel, useFeatureSettings } from "@/lib/featureSettings";
+import { useIsCosmeticTheme } from "@/hooks/useStorefrontTheme";
+import { STOREFRONT_THEME_META } from "@/constants/theme_constants";
 
 type PageRow = { id: number; title: string; slug: string; inFooter?: boolean };
 type CategoryRow = { id: number; name: string; slug: string; featured?: boolean };
 
 const Footer = () => {
+  const isCosmetic = useIsCosmeticTheme();
+  const cosmeticMeta = STOREFRONT_THEME_META.cosmetic;
   const { data: settings } = useQuery({
     queryKey: ["settings", "public"],
     queryFn: () => apiGet<StorefrontPublicSettings>("/settings/public/"),
@@ -80,26 +84,38 @@ const Footer = () => {
 
   const footerCats = categories.filter(c => c.featured === true);
 
+  const trustBadges = [
+    { icon: Truck, title: "Free Shipping", desc: `On orders above ${freeShippingAboveLabel}` },
+    { icon: Shield, title: "Secure Payment", desc: "100% secure checkout" },
+    { icon: CreditCard, title: "Easy EMI", desc: "Flexible payment plans" },
+    { icon: HeadphonesIcon, title: "24/7 Support", desc: "Dedicated help center" },
+  ];
+
   return (
-    <footer style={{ backgroundColor: colors.secondary }}>
-      <div className="border-b" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
-        <div className="max-w-[1280px] mx-auto px-4 py-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { icon: Truck, title: "Free Shipping", desc: `On orders above ${freeShippingAboveLabel}` },
-              { icon: Shield, title: "Secure Payment", desc: "100% secure checkout" },
-              { icon: CreditCard, title: "Easy EMI", desc: "Flexible payment plans" },
-              { icon: HeadphonesIcon, title: "24/7 Support", desc: "Dedicated help center" },
-            ].map(badge => (
-              <div key={badge.title} className="flex items-center gap-3 p-3 rounded-xl" style={{ backgroundColor: "rgba(255,255,255,0.05)" }}>
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "rgba(14,165,233,0.15)" }}>
+    <footer style={{ backgroundColor: isCosmetic ? colors.white : colors.secondary, borderTop: isCosmetic ? `1px solid ${colors.border}` : undefined }}>
+      <div className="border-b" style={{ borderColor: isCosmetic ? colors.border : "rgba(255,255,255,0.08)" }}>
+        <div className="max-w-[1280px] mx-auto px-4 py-6" style={{ backgroundColor: isCosmetic ? cosmeticMeta.pastelBlush : undefined }}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            {trustBadges.map(badge => (
+              <div
+                key={badge.title}
+                className="flex items-center gap-3 p-3 rounded-xl"
+                style={{
+                  backgroundColor: isCosmetic ? colors.white : "rgba(255,255,255,0.05)",
+                  border: isCosmetic ? `1px solid ${colors.border}` : undefined,
+                }}
+              >
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                  style={{ backgroundColor: isCosmetic ? colors.primaryLight : "rgba(14,165,233,0.15)" }}
+                >
                   <badge.icon size={18} style={{ color: colors.primary }} />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold" style={{ color: colors.white }}>
+                  <p className="text-sm font-semibold" style={{ color: isCosmetic ? colors.textPrimary : colors.white }}>
                     {badge.title}
                   </p>
-                  <p className="text-xs" style={{ color: colors.gray400 }}>
+                  <p className="text-xs" style={{ color: isCosmetic ? colors.textMuted : colors.gray400 }}>
                     {badge.desc}
                   </p>
                 </div>
@@ -115,25 +131,30 @@ const Footer = () => {
             <img
               src={logoSrc}
               alt={site}
-              className={`h-10 mb-4 object-contain object-left ${footerLogoInvert ? "brightness-0 invert" : ""}`}
+              className={`h-10 mb-4 object-contain object-left ${!isCosmetic && footerLogoInvert ? "brightness-0 invert" : ""}`}
               loading="lazy"
             />
-            <p className="text-sm mb-5 leading-relaxed" style={{ color: colors.gray400 }}>
-              Now shop the smart way! Your one-stop shop for all mobile devices and accessories.
+            <p className="text-sm mb-5 leading-relaxed" style={{ color: isCosmetic ? colors.textMuted : colors.gray400 }}>
+              {isCosmetic
+                ? "Curated skincare, makeup, and beauty essentials — authentic products for your daily glow."
+                : "Now shop the smart way! Your one-stop shop for all mobile devices and accessories."}
             </p>
-            <StoreSocialLinks settings={settings ?? {}} size="md" variant="onDarkFooter" />
+            <StoreSocialLinks settings={settings ?? {}} size="md" variant={isCosmetic ? "default" : "onDarkFooter"} />
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider" style={{ color: colors.white }}>
+            <h4
+              className={`font-semibold mb-4 text-sm uppercase tracking-wider ${isCosmetic ? "cosmetic-display-title" : ""}`}
+              style={{ color: isCosmetic ? colors.primary : colors.white }}
+            >
               Quick Links
             </h4>
             {quickLinks.map(link => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="block py-1.5 text-sm transition-colors hover:text-pink-400"
-                style={{ color: colors.gray400 }}
+                className="block py-1.5 text-sm transition-colors hover:opacity-80"
+                style={{ color: isCosmetic ? colors.textMuted : colors.gray400 }}
               >
                 {link.label}
               </Link>
@@ -141,7 +162,10 @@ const Footer = () => {
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider" style={{ color: colors.white }}>
+            <h4
+              className={`font-semibold mb-4 text-sm uppercase tracking-wider ${isCosmetic ? "cosmetic-display-title" : ""}`}
+              style={{ color: isCosmetic ? colors.primary : colors.white }}
+            >
               Categories
             </h4>
             {footerCats.length ? (
@@ -149,24 +173,27 @@ const Footer = () => {
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="block py-1.5 text-sm transition-colors hover:text-pink-400"
-                  style={{ color: colors.gray400 }}
+                  className="block py-1.5 text-sm transition-colors hover:opacity-80"
+                  style={{ color: isCosmetic ? colors.textMuted : colors.gray400 }}
                 >
                   {cat.name}
                 </Link>
               ))
             ) : (
-              <p className="text-sm" style={{ color: colors.gray500 }}>
+              <p className="text-sm" style={{ color: isCosmetic ? colors.textMuted : colors.gray500 }}>
                 No categories yet.
               </p>
             )}
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider" style={{ color: colors.white }}>
+            <h4
+              className={`font-semibold mb-4 text-sm uppercase tracking-wider ${isCosmetic ? "cosmetic-display-title" : ""}`}
+              style={{ color: isCosmetic ? colors.primary : colors.white }}
+            >
               Contact Us
             </h4>
-            <div className="space-y-3 text-sm" style={{ color: colors.gray400 }}>
+            <div className="space-y-3 text-sm" style={{ color: isCosmetic ? colors.textMuted : colors.gray400 }}>
               <p className="flex items-start gap-2">
                 <MapPin size={16} className="mt-0.5 flex-shrink-0" style={{ color: colors.primary }} /> {address}
               </p>
@@ -182,12 +209,22 @@ const Footer = () => {
 
         <div
           className="mt-10 pt-6 flex flex-col md:flex-row items-center justify-between text-xs gap-3"
-          style={{ borderTop: `1px solid rgba(255,255,255,0.08)`, color: colors.gray500 }}
+          style={{
+            borderTop: `1px solid ${isCosmetic ? colors.border : "rgba(255,255,255,0.08)"}`,
+            color: isCosmetic ? colors.textMuted : colors.gray500,
+          }}
         >
           <p>© 2026 {site}. All rights reserved.</p>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-2 justify-center">
             {["eSewa", "Khalti", "Bank Transfer", "COD"].map(p => (
-              <span key={p} className="px-3 py-1 rounded-lg text-xs" style={{ backgroundColor: "rgba(255,255,255,0.05)", color: colors.gray400 }}>
+              <span
+                key={p}
+                className="px-3 py-1 rounded-full text-xs"
+                style={{
+                  backgroundColor: isCosmetic ? colors.primaryLight : "rgba(255,255,255,0.05)",
+                  color: isCosmetic ? colors.primary : colors.gray400,
+                }}
+              >
                 {p}
               </span>
             ))}

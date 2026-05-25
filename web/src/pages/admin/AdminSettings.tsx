@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AdminFormToggle } from "@/components/admin/AdminFormToggle";
+import { AdminNavEditor } from "@/components/admin/AdminNavEditor";
 import AdminLayout from "@/components/layout/AdminLayout";
 import colors from "@/constants/colors";
 import { apiGet, apiPut, apiPutForm, apiUrl } from "@/lib/api";
+import type { NavItem } from "@/lib/navConfig";
 
 type Settings = {
+  storefrontTheme?: "general" | "cosmetic";
   siteName: string;
   siteMetaDescription: string;
   scrollingText: string;
@@ -42,9 +45,11 @@ type Settings = {
   emailFromEmail: string;
   emailFromName: string;
   balance?: string;
+  navJson?: NavItem[];
 };
 
 const defaults: Settings = {
+  storefrontTheme: "general",
   siteName: "",
   siteMetaDescription: "",
   scrollingText: "",
@@ -75,6 +80,7 @@ const defaults: Settings = {
   emailPassword: "",
   emailFromEmail: "",
   emailFromName: "",
+  navJson: [],
 };
 
 const isHexColor = (value: string) => /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value.trim());
@@ -91,6 +97,7 @@ function appendSettingsToFormData(fd: FormData, f: Settings) {
 
 function toSnakePayload(f: Settings): Record<string, unknown> {
   return {
+    storefront_theme: f.storefrontTheme || "general",
     site_name: f.siteName,
     site_meta_description: f.siteMetaDescription,
     scrolling_text: f.scrollingText,
@@ -121,6 +128,7 @@ function toSnakePayload(f: Settings): Record<string, unknown> {
     email_password: f.emailPassword,
     email_from_email: f.emailFromEmail,
     email_from_name: f.emailFromName,
+    nav_json: f.navJson || [],
   };
 }
 
@@ -140,7 +148,13 @@ const AdminSettings = () => {
   });
 
   useEffect(() => {
-    if (data) setForm({ ...defaults, ...data, emiTenureOptions: data.emiTenureOptions || [] });
+    if (data)
+      setForm({
+        ...defaults,
+        ...data,
+        emiTenureOptions: data.emiTenureOptions || [],
+        navJson: data.navJson || [],
+      });
   }, [data]);
 
   const save = useMutation({
@@ -170,7 +184,7 @@ const AdminSettings = () => {
     },
   });
 
-  const tabs = ["General", "Tracking", "Payment QR", "EMI", "Referral"];
+  const tabs = ["General", "Navigation", "Tracking", "Payment QR", "EMI", "Referral"];
   const metaCatalogExportCsvUrl = apiUrl("/meta/catalog-export.csv");
   const metaCatalogExportXmlUrl = apiUrl("/meta/catalog-export.xml");
 
@@ -203,6 +217,23 @@ const AdminSettings = () => {
       <div className="rounded-xl p-4 md:p-6" style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}>
         {activeTab === "General" && (
           <div className="space-y-4 max-w-lg">
+            <div>
+              <label className="text-xs font-medium mb-1 block" style={{ color: colors.textPrimary }}>
+                Storefront theme
+              </label>
+              <select
+                className="w-full h-10 px-3 rounded-lg text-sm"
+                style={{ border: `1px solid ${colors.border}` }}
+                value={form.storefrontTheme || "general"}
+                onChange={e => setForm({ ...form, storefrontTheme: e.target.value as "general" | "cosmetic" })}
+              >
+                <option value="general">General (blue layout)</option>
+                <option value="cosmetic">Cosmetic (pink beauty layout)</option>
+              </select>
+              <p className="text-[11px] mt-1" style={{ color: colors.textMuted }}>
+                Controls home page layout and default storefront colors. Color overrides on the Colors page still apply.
+              </p>
+            </div>
             {(
               [
                 ["siteName", "Site name"],
@@ -584,6 +615,10 @@ const AdminSettings = () => {
               </button>
             </div>
           </div>
+        )}
+
+        {activeTab === "Navigation" && (
+          <AdminNavEditor value={form.navJson || []} onChange={navJson => setForm({ ...form, navJson })} />
         )}
 
         {activeTab === "Referral" && (

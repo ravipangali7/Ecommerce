@@ -1,11 +1,11 @@
-import COLOR_CONSTANTS, { type ColorKey } from "./color_constants";
+import { COLOR_KEYS, type ColorKey } from "@/constants/theme_constants";
 import { getResolvedColor } from "@/lib/theme";
 
-export { COLOR_CONSTANTS, COLOR_KEYS, type ColorKey } from "./color_constants";
+export { COLOR_KEYS, type ColorKey } from "@/constants/theme_constants";
 
-const colors = new Proxy({} as typeof COLOR_CONSTANTS, {
+const colors = new Proxy({} as Record<ColorKey, string>, {
   get(_target, prop: string | symbol) {
-    if (typeof prop !== "string" || !(prop in COLOR_CONSTANTS)) {
+    if (typeof prop !== "string" || !COLOR_KEYS.includes(prop as ColorKey)) {
       return undefined;
     }
     return getResolvedColor(prop as ColorKey);

@@ -1,11 +1,93 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root,
+  [data-theme="general"] {
+    --color-primary: #2563EB;
+    --color-primary-hover: #1D4ED8;
+    --color-primary-light: #EFF6FF;
+    --color-primary-dark: #1E40AF;
+    --color-secondary: #1E3A8A;
+    --color-secondary-light: #1D4ED8;
+    --color-accent: #3B82F6;
+    --color-accent-light: #DBEAFE;
+    --color-white: #FFFFFF;
+    --color-gray-50: #F8FAFC;
+    --color-gray-100: #F1F5F9;
+    --color-gray-200: #E2E8F0;
+    --color-gray-300: #CBD5E1;
+    --color-gray-400: #94A3B8;
+    --color-gray-500: #64748B;
+    --color-gray-600: #475569;
+    --color-gray-700: #334155;
+    --color-gray-800: #1E293B;
+    --color-gray-900: #0F172A;
+    --color-black: #020617;
+    --color-success: #16A34A;
+    --color-success-light: #DCFCE7;
+    --color-free-gift-banner-gradient: linear-gradient(90deg, #93C5FD, #2563EB);
+    --color-warning: #D97706;
+    --color-warning-light: #FEF3C7;
+    --color-error: #DC2626;
+    --color-error-light: #FEE2E2;
+    --color-info: #2563EB;
+    --color-info-light: #EFF6FF;
+    --color-bg-page: #F8FAFC;
+    --color-bg-card: #FFFFFF;
+    --color-bg-admin-page: #F1F5F9;
+    --color-bg-admin-sidebar: #1E3A8A;
+    --color-bg-admin-header: #FFFFFF;
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #334155;
+    --color-text-muted: #64748B;
+    --color-text-inverse: #FFFFFF;
+    --color-text-link: #2563EB;
+    --color-border: #E2E8F0;
+    --color-border-focus: #2563EB;
+    --color-overlay: rgba(15, 23, 42, 0.45);
+    --color-overlay-light: rgba(37, 99, 235, 0.12);
+    --color-mobile-bottom-bar: #FFFFFF;
+    --color-mobile-nav-active: #2563EB;
+    --color-mobile-nav-inactive: #94A3B8;
+
+    /* shadcn — general blue */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 224 64% 33%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 213 94% 68%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
+    --radius: 0.75rem;
+
+    --sidebar-background: 224 64% 33%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-primary: 221 83% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 224 55% 28%;
+    --sidebar-accent-foreground: 210 40% 96%;
+    --sidebar-border: 224 50% 30%;
+    --sidebar-ring: 221 83% 53%;
+  }
+
+  [data-theme="cosmetic"] {
     --color-primary: #EC4899;
     --color-primary-hover: #DB2777;
     --color-primary-light: #FDF2F8;
@@ -40,9 +122,9 @@
     --color-bg-admin-page: #FDF2F8;
     --color-bg-admin-sidebar: #831843;
     --color-bg-admin-header: #FFFBFC;
-    --color-text-primary: #500724;
+    --color-text-primary: #1F2937;
     --color-text-secondary: #9D174D;
-    --color-text-muted: #D16B8A;
+    --color-text-muted: #6B7280;
     --color-text-inverse: #FFFFFF;
     --color-text-link: #DB2777;
     --color-border: #FBCFE8;
@@ -53,27 +135,26 @@
     --color-mobile-nav-active: #EC4899;
     --color-mobile-nav-inactive: #F9A8D4;
 
-    /* shadcn compat — cosmetic pink */
-    --background: 356 100% 97%;
-    --foreground: 336 78% 17%;
+    --background: 0 0% 100%;
+    --foreground: 220 13% 18%;
     --card: 0 0% 100%;
-    --card-foreground: 336 78% 17%;
+    --card-foreground: 220 13% 18%;
     --popover: 0 0% 100%;
-    --popover-foreground: 336 78% 17%;
+    --popover-foreground: 220 13% 18%;
     --primary: 330 81% 60%;
     --primary-foreground: 0 0% 100%;
     --secondary: 336 65% 30%;
     --secondary-foreground: 0 0% 100%;
     --muted: 330 60% 96%;
-    --muted-foreground: 330 35% 45%;
+    --muted-foreground: 220 9% 46%;
     --accent: 330 86% 70%;
-    --accent-foreground: 336 78% 17%;
+    --accent-foreground: 220 13% 18%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 330 70% 90%;
     --input: 330 70% 90%;
     --ring: 330 81% 60%;
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
     --sidebar-background: 336 65% 30%;
     --sidebar-foreground: 330 40% 96%;
@@ -241,6 +322,105 @@ html {
 /* Section tone alternation */
 .section-alt {
   background-color: var(--color-gray-50);
+}
+
+/* Theme-aware interactive surfaces (storefront) */
+.storefront-hover-surface:hover {
+  background-color: var(--color-primary-light);
+}
+.storefront-hover-surface-subtle:hover {
+  background-color: var(--color-gray-50);
+}
+
+/* —— Cosmetic beauty storefront —— */
+[data-theme="cosmetic"] .shadow-premium {
+  box-shadow: 0 4px 24px -4px rgba(236, 72, 153, 0.12), 0 1px 2px rgba(236, 72, 153, 0.06);
+}
+[data-theme="cosmetic"] .shadow-premium-lg {
+  box-shadow: 0 8px 40px -8px rgba(236, 72, 153, 0.16), 0 2px 4px rgba(236, 72, 153, 0.06);
+}
+[data-theme="cosmetic"] .shadow-banner {
+  box-shadow: 0 12px 48px -12px rgba(236, 72, 153, 0.14);
+}
+
+[data-theme="cosmetic"] .cosmetic-display-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+[data-theme="cosmetic"] .cosmetic-hero-control {
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.1);
+}
+
+[data-theme="cosmetic"] .cosmetic-promo-banner {
+  background-color: #E3F2FD;
+  border: 1px solid var(--color-border);
+}
+
+[data-theme="cosmetic"] .cosmetic-gift-card {
+  background: linear-gradient(135deg, var(--color-primary-light) 0%, #FFF4E0 100%);
+  border: 1px solid var(--color-border);
+}
+
+[data-theme="cosmetic"] .cosmetic-newsletter {
+  background: linear-gradient(180deg, #FFF0F5 0%, #FFFFFF 100%);
+  border: 1px solid var(--color-border);
+}
+
+[data-theme="cosmetic"] .cosmetic-category-card {
+  box-shadow: 0 2px 16px rgba(236, 72, 153, 0.07);
+  isolation: isolate;
+}
+[data-theme="cosmetic"] .cosmetic-category-card:hover {
+  border-color: var(--color-primary-light) !important;
+}
+[data-theme="cosmetic"] .cosmetic-category-card__glow {
+  background: radial-gradient(
+    ellipse 85% 75% at 70% 85%,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0.15) 45%,
+    transparent 72%
+  );
+}
+[data-theme="cosmetic"] .cosmetic-category-card__img {
+  filter: drop-shadow(0 8px 16px rgba(157, 23, 77, 0.12));
+  mix-blend-mode: multiply;
+}
+[data-theme="cosmetic"] .cosmetic-category-strip__avatar {
+  box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.12);
+}
+[data-theme="cosmetic"] .cosmetic-category-strip__avatar img {
+  mix-blend-mode: multiply;
+  object-fit: cover;
+}
+
+[data-theme="cosmetic"] .cosmetic-product-card__img {
+  filter: drop-shadow(0 4px 12px rgba(157, 23, 77, 0.08));
+  mix-blend-mode: multiply;
+}
+
+[data-theme="cosmetic"] .storefront-cosmetic main {
+  background-color: var(--color-bg-page);
+}
+
+[data-theme="cosmetic"] .cosmetic-page-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--color-primary);
+  letter-spacing: -0.02em;
+}
+
+[data-theme="cosmetic"] input[type="search"],
+[data-theme="cosmetic"] input[type="text"],
+[data-theme="cosmetic"] input[type="email"],
+[data-theme="cosmetic"] textarea,
+[data-theme="cosmetic"] select {
+  border-radius: 0.5rem;
+}
+
+[data-theme="cosmetic"] .section-alt {
+  background-color: #FFF0F5;
 }
 
 /*

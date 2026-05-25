@@ -4,6 +4,7 @@ import { RotateCcw } from "lucide-react";
 import AdminLayout from "@/components/layout/AdminLayout";
 import colors from "@/constants/colors";
 import COLOR_CONSTANTS, { COLOR_KEYS, type ColorKey } from "@/constants/color_constants";
+import { getActiveStorefrontTheme } from "@/lib/storefrontTheme";
 import { ALL_COLOR_FIELD_SPECS, COLOR_FIELD_GROUPS, type ColorFieldSpec } from "@/lib/colorFieldSpecs";
 import { apiGet, apiPut } from "@/lib/api";
 import { setThemeOverrides } from "@/lib/theme";
@@ -141,7 +142,7 @@ export default function AdminColorsPage() {
           </h1>
           <p className="text-sm mt-1 max-w-2xl" style={{ color: colors.textSecondary }}>
             Customize storefront and admin colors. Values matching defaults use{" "}
-            <code className="text-xs">color_constants.ts</code> as fallback.
+            <code className="text-xs">theme_constants.ts</code> ({getActiveStorefrontTheme()} palette) as fallback.
           </p>
         </div>
         <button

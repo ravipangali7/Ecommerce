@@ -1,4 +1,5 @@
-import COLOR_CONSTANTS, { COLOR_KEYS, type ColorKey } from "@/constants/color_constants";
+import { COLOR_KEYS, type ColorKey } from "@/constants/theme_constants";
+import { getActiveStorefrontTheme, getBaseColor, setActiveStorefrontTheme, type StorefrontThemeId } from "@/lib/storefrontTheme";
 
 const COLOR_CSS_VAR: Record<ColorKey, string> = {
   primary: "--color-primary",
@@ -54,7 +55,7 @@ let runtimeOverrides: Partial<Record<ColorKey, string>> = {};
 export function getResolvedColor(key: ColorKey): string {
   const override = runtimeOverrides[key]?.trim();
   if (override) return override;
-  return COLOR_CONSTANTS[key];
+  return getBaseColor(key);
 }
 
 export function getResolvedTheme(): Record<ColorKey, string> {
@@ -68,10 +69,20 @@ export function getResolvedTheme(): Record<ColorKey, string> {
 export function applyThemeToDocument(overrides?: Partial<Record<ColorKey, string>>): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
+  const themeId = getActiveStorefrontTheme();
   for (const key of COLOR_KEYS) {
-    const value = overrides?.[key]?.trim() || COLOR_CONSTANTS[key];
+    const value = overrides?.[key]?.trim() || getBaseColor(key, themeId);
     root.style.setProperty(COLOR_CSS_VAR[key], value);
   }
+}
+
+export function setStorefrontThemeAndColors(
+  themeId: StorefrontThemeId,
+  overrides?: Partial<Record<ColorKey, string>>,
+  fromApi = false,
+): void {
+  setActiveStorefrontTheme(themeId, fromApi);
+  setThemeOverrides(overrides);
 }
 
 export function setThemeOverrides(overrides?: Partial<Record<ColorKey, string>>): void {

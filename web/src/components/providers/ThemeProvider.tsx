@@ -1,9 +1,11 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "@/lib/api";
-import type { ColorKey } from "@/constants/color_constants";
-import { setThemeOverrides } from "@/lib/theme";
+import type { ColorKey } from "@/constants/theme_constants";
+import { resolveStorefrontTheme } from "@/lib/storefrontTheme";
+import { setStorefrontThemeAndColors } from "@/lib/theme";
 import type { StorefrontPublicSettings } from "@/lib/storefrontSettings";
+import { StorefrontThemeContextProvider } from "@/components/providers/StorefrontThemeContext";
 
 type ThemeProviderProps = {
   children: ReactNode;
@@ -17,9 +19,20 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     retry: 1,
   });
 
-  useEffect(() => {
-    setThemeOverrides(data?.colorJson as Partial<Record<ColorKey, string>> | undefined);
-  }, [data?.colorJson]);
+  const themeId = useMemo(
+    () => resolveStorefrontTheme(data?.storefrontTheme),
+    [data?.storefrontTheme],
+  );
 
-  return <>{children}</>;
+  useEffect(() => {
+    setStorefrontThemeAndColors(
+      themeId,
+      data?.colorJson as Partial<Record<ColorKey, string>> | undefined,
+      Boolean(data?.storefrontTheme),
+    );
+  }, [themeId, data?.colorJson, data?.storefrontTheme]);
+
+  return (
+    <StorefrontThemeContextProvider theme={themeId}>{children}</StorefrontThemeContextProvider>
+  );
 }

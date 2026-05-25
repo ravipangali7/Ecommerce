@@ -171,7 +171,20 @@ def setting_public_dict(request: HttpRequest, s: Setting) -> dict[str, Any]:
         "applyShareLink": s.apply_share_link or "",
         "freeShippingAbove": _money(s.free_shipping_above),
         "colorJson": setting_color_json(s),
+        "storefrontTheme": _storefront_theme_value(s),
+        "navTree": _setting_nav_tree(request, s),
     }
+
+
+def _storefront_theme_value(s: Setting) -> str:
+    raw = (getattr(s, "storefront_theme", None) or "general").strip().lower()
+    return raw if raw in ("general", "cosmetic") else "general"
+
+
+def _setting_nav_tree(request: HttpRequest, s: Setting) -> list[dict[str, Any]]:
+    from core.nav import get_nav_json, resolve_nav_tree
+
+    return resolve_nav_tree(request, get_nav_json(s))
 
 
 def setting_admin_dict(request: HttpRequest, s: Setting) -> dict[str, Any]:
@@ -181,6 +194,9 @@ def setting_admin_dict(request: HttpRequest, s: Setting) -> dict[str, Any]:
     d["emailPassword"] = s.email_password or ""
     d["emailFromEmail"] = s.email_from_email or ""
     d["emailFromName"] = s.email_from_email or ""
+    from core.nav import get_nav_json
+
+    d["navJson"] = get_nav_json(s)
     return d
 
 
@@ -240,23 +256,31 @@ def brand_admin_detail_dict(request: HttpRequest, b: Brand) -> dict[str, Any]:
 
 
 def subcategory_admin_list_dict(request: HttpRequest, sc: SubCategory) -> dict[str, Any]:
-    return {
+    d: dict[str, Any] = {
         "id": sc.id,
         "name": sc.name,
         "slug": sc.slug,
         "categoryId": sc.category_id,
         "image": _abs_media(request, sc.image),
     }
+    if sc.category_id:
+        d["categoryName"] = sc.category.name
+    return d
 
 
 def child_category_admin_list_dict(request: HttpRequest, cc: ChildCategory) -> dict[str, Any]:
-    return {
+    d: dict[str, Any] = {
         "id": cc.id,
         "name": cc.name,
         "slug": cc.slug,
         "subcategoryId": cc.sub_category_id,
         "image": _abs_media(request, cc.image),
     }
+    if cc.sub_category_id:
+        d["subcategoryName"] = cc.sub_category.name
+        if cc.sub_category.category_id:
+            d["categoryName"] = cc.sub_category.category.name
+    return d
 
 
 def brand_dict(request: HttpRequest, b: Brand) -> dict[str, Any]:

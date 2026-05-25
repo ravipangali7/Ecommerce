@@ -6,6 +6,7 @@ import colors from "@/constants/colors";
 import { apiGet } from "@/lib/api";
 import { isCustomerSession } from "@/lib/auth";
 import { featureIsActive, featureLabel, useFeatureSettings } from "@/lib/featureSettings";
+import { useIsCosmeticTheme } from "@/hooks/useStorefrontTheme";
 
 const baseTabs = [
   { to: "/", icon: Home, label: "Home", featureKey: "" },
@@ -16,6 +17,7 @@ const baseTabs = [
 ];
 
 const MobileBottomNav = () => {
+  const isCosmetic = useIsCosmeticTheme();
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
   const { data: cartCountData } = useQuery({
@@ -49,7 +51,10 @@ const MobileBottomNav = () => {
   if (isAdmin) return null;
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 pb-safe shadow-premium" style={{ backgroundColor: colors.mobileBottomBar, borderTop: `1px solid ${colors.border}` }}>
+    <nav
+      className={`md:hidden fixed bottom-0 left-0 right-0 z-50 pb-safe shadow-premium ${isCosmetic ? "rounded-t-2xl" : ""}`}
+      style={{ backgroundColor: colors.mobileBottomBar, borderTop: `1px solid ${colors.border}` }}
+    >
       <div className="flex h-16">
         {tabs.map((tab, idx) => {
           const isActive = tab.to === "/" ? location.pathname === "/" : location.pathname.startsWith(tab.to);
@@ -65,7 +70,7 @@ const MobileBottomNav = () => {
             >
               {isCenter ? (
                 <div
-                  className="absolute -top-5 w-12 h-12 rounded-2xl flex items-center justify-center shadow-premium-lg transition-transform duration-200 hover:scale-110"
+                  className={`absolute -top-5 w-12 h-12 flex items-center justify-center shadow-premium-lg transition-transform duration-200 hover:scale-110 ${isCosmetic ? "rounded-full" : "rounded-2xl"}`}
                   style={{ backgroundColor: colors.primary }}
                 >
                   <tab.icon size={22} color={colors.white} strokeWidth={1.5} />

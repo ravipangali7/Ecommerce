@@ -1,6 +1,7 @@
 from django.conf import settings
 
 from django.db import migrations, models
+from django.db.migrations.state import ProjectState
 
 import django.db.models.deletion
 
@@ -135,32 +136,33 @@ BOOKING = migrations.CreateModel(
 
 
 def create_booking_tables_if_needed(apps, schema_editor):
-
+    """Create tables via migration operations; apps here is pre-state (no BookingType yet)."""
     existing = set(schema_editor.connection.introspection.table_names())
+    from_state = ProjectState.from_apps(apps)
 
     if "core_bookingtype" not in existing:
-
-        schema_editor.create_model(apps.get_model("core", "BookingType"))
+        to_state = from_state.clone()
+        BOOKING_TYPE.state_forwards("core", to_state)
+        BOOKING_TYPE.database_forwards("core", schema_editor, from_state, to_state)
+        from_state = to_state
 
     if "core_booking" not in existing:
-
-        schema_editor.create_model(apps.get_model("core", "Booking"))
-
-
-
+        to_state = from_state.clone()
+        BOOKING.state_forwards("core", to_state)
+        BOOKING.database_forwards("core", schema_editor, from_state, to_state)
 
 
 def drop_booking_tables_if_present(apps, schema_editor):
-
     existing = set(schema_editor.connection.introspection.table_names())
+    from_state = ProjectState.from_apps(apps)
+    to_state = from_state.clone()
+    BOOKING_TYPE.state_forwards("core", to_state)
+    BOOKING.state_forwards("core", to_state)
 
     if "core_booking" in existing:
-
-        schema_editor.delete_model(apps.get_model("core", "Booking"))
-
+        BOOKING.database_backwards("core", schema_editor, to_state, from_state)
     if "core_bookingtype" in existing:
-
-        schema_editor.delete_model(apps.get_model("core", "BookingType"))
+        BOOKING_TYPE.database_backwards("core", schema_editor, to_state, from_state)
 
 
 

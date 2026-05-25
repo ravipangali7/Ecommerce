@@ -208,7 +208,7 @@ function DealView() {
       {data && (
         <div className="rounded-xl p-6 space-y-4 max-w-3xl" style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}>
           <h1 className="text-xl font-bold" style={{ color: colors.textPrimary }}>{data.title}</h1>
-          {data.bannerImage && <img src={data.bannerImage} alt="" className="max-h-40 rounded-lg" loading="lazy" />}
+          {data.bannerImage && <img src={data.bannerImage} alt="" className="max-h-40 rounded-lg object-cover w-full" loading="lazy" />}
           <table className="w-full text-sm">
             <thead>
               <tr style={{ backgroundColor: colors.gray50 }}>

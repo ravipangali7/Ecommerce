@@ -76,7 +76,7 @@ const BrandsPage = () => {
                   <img
                     src={brand.image}
                     alt={brand.name}
-                    className="w-12 h-12 object-contain mx-auto mb-3"
+                    className="w-12 h-12 object-cover mx-auto mb-3 rounded-lg"
                     loading="lazy"
                   />
                 ) : null}

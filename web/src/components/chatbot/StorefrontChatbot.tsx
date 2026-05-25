@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "@/lib/api";
 import type { StorefrontPublicSettings } from "@/lib/storefrontSettings";
-import { resolveTidioScriptSrc } from "./chatbotEnv";
+import { resolveTidioScriptSrc, viteEnvFlag } from "./chatbotEnv";
 
 const SCRIPT_ID = "Ecommerce-chatbot-tidio";
 const SCRIPT_SNIPPET_CONTAINER_ID = "Ecommerce-chatbot-script-snippet";
@@ -52,7 +52,10 @@ export default function StorefrontChatbot(): null {
   });
 
   const chatbotScript = (settings?.chatbotScript || "").trim();
-  const scriptSrc = resolveScriptSrcFromSetting(chatbotScript) || resolveTidioScriptSrc();
+  const tidioFallbackOnly = viteEnvFlag(import.meta.env.VITE_CHATBOT_FALLBACK_ONLY);
+  const scriptSrc = tidioFallbackOnly
+    ? resolveScriptSrcFromSetting(chatbotScript)
+    : resolveScriptSrcFromSetting(chatbotScript) || resolveTidioScriptSrc();
   const enabled = !isAdmin && Boolean(scriptSrc || chatbotScript);
 
   useEffect(() => {

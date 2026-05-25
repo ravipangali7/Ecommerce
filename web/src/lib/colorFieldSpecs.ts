@@ -1,4 +1,4 @@
-import type { ColorKey } from "@/constants/color_constants";
+import type { ColorKey } from "@/constants/theme_constants";
 
 export type ColorFieldInputType = "color" | "text";
 

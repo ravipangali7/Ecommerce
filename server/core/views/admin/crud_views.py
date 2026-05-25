@@ -513,6 +513,9 @@ def admin_categories(request):
         c.save()
     except IntegrityError as e:
         return Response({"detail": str(e)}, status=400)
+    from core.nav import sync_nav_on_category
+
+    sync_nav_on_category(c, c.featured)
     return Response(category_dict(request, c, 0), status=201)
 
 
@@ -524,6 +527,9 @@ def admin_category_detail(request, pk: int):
     if request.method == "GET":
         return Response(category_admin_detail_dict(request, c))
     if request.method == "DELETE":
+        from core.nav import remove_nav_item
+
+        remove_nav_item("category", ref_id=c.id)
         c.delete()
         return Response(status=204)
     data = _data(request)
@@ -545,6 +551,9 @@ def admin_category_detail(request, pk: int):
         c.save()
     except IntegrityError as e:
         return Response({"detail": str(e)}, status=400)
+    from core.nav import sync_nav_on_category
+
+    sync_nav_on_category(c, c.featured)
     return Response(category_admin_detail_dict(request, c))
 
 
@@ -605,48 +614,164 @@ def admin_brand_detail(request, pk: int):
     return Response(brand_admin_detail_dict(request, b))
 
 
-@api_view(["GET"])
+@api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated, IsAdminRole])
-def admin_subcategories_list(request):
+@parser_classes([JSONParser, MultiPartParser, FormParser])
+def admin_subcategories(request):
+    if request.method == "GET":
 
-    def _filters(qs, req):
-        cid = _int(req.GET.get("categoryId") or req.GET.get("category"))
-        if cid is not None:
-            qs = qs.filter(category_id=cid)
-        return qs
+        def _filters(qs, req):
+            cid = _int(req.GET.get("categoryId") or req.GET.get("category"))
+            if cid is not None:
+                qs = qs.filter(category_id=cid)
+            return qs
 
-    payload = admin_list_response(
-        request,
-        SubCategory.objects.select_related("category"),
-        search_fields=("name", "slug", "category__name"),
-        sort_map={"name": "name", "id": "id"},
-        default_order=("name",),
-        serialize=lambda s: subcategory_admin_list_dict(request, s),
-        apply_filters=_filters,
-    )
-    return Response(payload)
+        payload = admin_list_response(
+            request,
+            SubCategory.objects.select_related("category"),
+            search_fields=("name", "slug", "category__name"),
+            sort_map={"name": "name", "id": "id"},
+            default_order=("name",),
+            serialize=lambda s: subcategory_admin_list_dict(request, s),
+            apply_filters=_filters,
+        )
+        return Response(payload)
+    data = _data(request)
+    name = (data.get("name") or "").strip()
+    if not name:
+        return Response({"name": ["Required"]}, status=400)
+    cid = _fk_id(data, "categoryId")
+    if not cid:
+        return Response({"categoryId": ["Required"]}, status=400)
+    if not Category.objects.filter(pk=cid).exists():
+        return Response({"categoryId": ["Invalid category"]}, status=400)
+    sc = SubCategory(name=name, category_id=cid)
+    if "slug" in data and data["slug"]:
+        sc.slug = str(data["slug"]).strip()[:120]
+    if request.FILES.get("image"):
+        sc.image = request.FILES["image"]
+    try:
+        sc.save()
+    except IntegrityError as e:
+        return Response({"detail": str(e)}, status=400)
+    sc = SubCategory.objects.select_related("category").get(pk=sc.pk)
+    return Response(subcategory_admin_list_dict(request, sc), status=201)
 
 
-@api_view(["GET"])
+@api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAuthenticated, IsAdminRole])
-def admin_child_categories_list(request):
+@parser_classes([JSONParser, MultiPartParser, FormParser])
+def admin_subcategory_detail(request, pk: int):
+    sc = get_object_or_404(SubCategory.objects.select_related("category"), pk=pk)
+    if request.method == "GET":
+        return Response(subcategory_admin_list_dict(request, sc))
+    if request.method == "DELETE":
+        sc.delete()
+        return Response(status=204)
+    data = _data(request)
+    if "name" in data:
+        sc.name = str(data.get("name") or "").strip()[:120] or sc.name
+    if "slug" in data:
+        sc.slug = str(data.get("slug") or "").strip()[:120] or sc.slug
+    if "categoryId" in data:
+        cid = _fk_id(data, "categoryId")
+        if not cid:
+            return Response({"categoryId": ["Required"]}, status=400)
+        if not Category.objects.filter(pk=cid).exists():
+            return Response({"categoryId": ["Invalid category"]}, status=400)
+        sc.category_id = cid
+    if request.FILES.get("image"):
+        sc.image = request.FILES["image"]
+    try:
+        sc.save()
+    except IntegrityError as e:
+        return Response({"detail": str(e)}, status=400)
+    sc.refresh_from_db()
+    sc = SubCategory.objects.select_related("category").get(pk=sc.pk)
+    return Response(subcategory_admin_list_dict(request, sc))
 
-    def _filters(qs, req):
-        sid = _int(req.GET.get("subcategoryId") or req.GET.get("subcategory"))
-        if sid is not None:
-            qs = qs.filter(sub_category_id=sid)
-        return qs
 
-    payload = admin_list_response(
-        request,
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated, IsAdminRole])
+@parser_classes([JSONParser, MultiPartParser, FormParser])
+def admin_child_categories(request):
+    if request.method == "GET":
+
+        def _filters(qs, req):
+            sid = _int(req.GET.get("subcategoryId") or req.GET.get("subcategory"))
+            if sid is not None:
+                qs = qs.filter(sub_category_id=sid)
+            cid = _int(req.GET.get("categoryId") or req.GET.get("category"))
+            if cid is not None:
+                qs = qs.filter(sub_category__category_id=cid)
+            return qs
+
+        payload = admin_list_response(
+            request,
+            ChildCategory.objects.select_related("sub_category", "sub_category__category"),
+            search_fields=("name", "slug", "sub_category__name", "sub_category__category__name"),
+            sort_map={"name": "name", "id": "id"},
+            default_order=("name",),
+            serialize=lambda c: child_category_admin_list_dict(request, c),
+            apply_filters=_filters,
+        )
+        return Response(payload)
+    data = _data(request)
+    name = (data.get("name") or "").strip()
+    if not name:
+        return Response({"name": ["Required"]}, status=400)
+    sid = _fk_id(data, "subcategoryId")
+    if not sid:
+        return Response({"subcategoryId": ["Required"]}, status=400)
+    if not SubCategory.objects.filter(pk=sid).exists():
+        return Response({"subcategoryId": ["Invalid sub category"]}, status=400)
+    cc = ChildCategory(name=name, sub_category_id=sid)
+    if "slug" in data and data["slug"]:
+        cc.slug = str(data["slug"]).strip()[:120]
+    if request.FILES.get("image"):
+        cc.image = request.FILES["image"]
+    try:
+        cc.save()
+    except IntegrityError as e:
+        return Response({"detail": str(e)}, status=400)
+    cc = ChildCategory.objects.select_related("sub_category", "sub_category__category").get(pk=cc.pk)
+    return Response(child_category_admin_list_dict(request, cc), status=201)
+
+
+@api_view(["GET", "PATCH", "DELETE"])
+@permission_classes([IsAuthenticated, IsAdminRole])
+@parser_classes([JSONParser, MultiPartParser, FormParser])
+def admin_child_category_detail(request, pk: int):
+    cc = get_object_or_404(
         ChildCategory.objects.select_related("sub_category", "sub_category__category"),
-        search_fields=("name", "slug", "sub_category__name", "sub_category__category__name"),
-        sort_map={"name": "name", "id": "id"},
-        default_order=("name",),
-        serialize=lambda c: child_category_admin_list_dict(request, c),
-        apply_filters=_filters,
+        pk=pk,
     )
-    return Response(payload)
+    if request.method == "GET":
+        return Response(child_category_admin_list_dict(request, cc))
+    if request.method == "DELETE":
+        cc.delete()
+        return Response(status=204)
+    data = _data(request)
+    if "name" in data:
+        cc.name = str(data.get("name") or "").strip()[:120] or cc.name
+    if "slug" in data:
+        cc.slug = str(data.get("slug") or "").strip()[:120] or cc.slug
+    if "subcategoryId" in data:
+        sid = _fk_id(data, "subcategoryId")
+        if not sid:
+            return Response({"subcategoryId": ["Required"]}, status=400)
+        if not SubCategory.objects.filter(pk=sid).exists():
+            return Response({"subcategoryId": ["Invalid sub category"]}, status=400)
+        cc.sub_category_id = sid
+    if request.FILES.get("image"):
+        cc.image = request.FILES["image"]
+    try:
+        cc.save()
+    except IntegrityError as e:
+        return Response({"detail": str(e)}, status=400)
+    cc.refresh_from_db()
+    cc = ChildCategory.objects.select_related("sub_category", "sub_category__category").get(pk=cc.pk)
+    return Response(child_category_admin_list_dict(request, cc))
 
 
 @api_view(["GET"])
@@ -949,6 +1074,9 @@ def admin_pages(request):
             p.products.set(Product.objects.filter(id__in=product_ids))
     except IntegrityError as e:
         return Response({"detail": str(e)}, status=400)
+    from core.nav import sync_nav_on_page
+
+    sync_nav_on_page(p, p.in_header)
     return Response(page_admin_dict(request, p), status=201)
 
 
@@ -960,6 +1088,9 @@ def admin_page_detail(request, pk: int):
     if request.method == "GET":
         return Response(page_admin_detail_dict(request, p))
     if request.method == "DELETE":
+        from core.nav import remove_nav_item
+
+        remove_nav_item("page", ref_id=p.id)
         p.delete()
         return Response(status=204)
     data = _data(request)
@@ -1017,6 +1148,9 @@ def admin_page_detail(request, pk: int):
             p.products.set(Product.objects.filter(id__in=product_ids))
     except IntegrityError as e:
         return Response({"detail": str(e)}, status=400)
+    from core.nav import sync_nav_on_page
+
+    sync_nav_on_page(p, p.in_header)
     p = Page.objects.select_related("author").prefetch_related("products", "products__images").get(pk=p.pk)
     return Response(page_admin_detail_dict(request, p))
 

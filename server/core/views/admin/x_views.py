@@ -762,6 +762,18 @@ def admin_settings_detail(request):
         raw_colors = data.get("color_json", data.get("colorJson"))
         s.color_json = sanitize_color_json(raw_colors or {})
 
+    if "storefront_theme" in data or "storefrontTheme" in data:
+        raw_theme = str(data.get("storefront_theme", data.get("storefrontTheme", ""))).strip().lower()
+        if raw_theme in ("general", "cosmetic"):
+            s.storefront_theme = raw_theme
+
+    if ("nav_json" in data or "navJson" in data) and hasattr(s, "nav_json"):
+        from core.nav import sanitize_nav_json, sync_source_flags_from_nav
+
+        raw_nav = data.get("nav_json", data.get("navJson"))
+        s.nav_json = sanitize_nav_json(raw_nav)
+        sync_source_flags_from_nav(s.nav_json)
+
     for attr in ("esewa_qr", "khalti_qr", "bank_qr"):
         f = request.FILES.get(attr)
         if not f:

@@ -105,6 +105,8 @@ if _env_csrf:
     CSRF_TRUSTED_ORIGINS = [o.strip() for o in _env_csrf.split(",") if o.strip()]
 else:
     CSRF_TRUSTED_ORIGINS = [
+        'https://facialfantasy.com',
+        'https://www.facialfantasy.com',
         "http://localhost:8081",
         "http://127.0.0.1:8081",
         "http://localhost:5173",
@@ -139,9 +141,9 @@ WSGI_APPLICATION = 'ecommerce.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('DB_NAME', 'ecommerce'),
-        'USER': os.environ.get('DB_USER', 'root'),
-        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'NAME': os.environ.get('DB_NAME', 'facialfantasy_ecommerce'),
+        'USER': os.environ.get('DB_USER', 'facialfantasy_ecommerce'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'EcomUser@123'),
         'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
         'PORT': os.environ.get('DB_PORT', '3306'),
         'OPTIONS': {
@@ -149,6 +151,10 @@ DATABASES = {
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
         },
     }
+    # 'default': {
+    #     'ENGINE': 'django.db.backends.sqlite3',
+    #     'NAME': BASE_DIR / 'db.sqlite3',
+    # }
 }
 
 

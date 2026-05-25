@@ -87,7 +87,8 @@ function ListingFilterPanel({ mobile, draft, setDraft, onApply, onReset, brands,
             <label key={range.label} className="flex items-center gap-2 py-1.5 cursor-pointer min-h-[36px]">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded accent-pink-500"
+                className="w-4 h-4 rounded"
+                style={{ accentColor: colors.primary }}
                 checked={draft.priceLabels.includes(range.label)}
                 onChange={() => setDraft(d => ({ ...d, priceLabels: toggleLabel(d.priceLabels, range.label) }))}
               />
@@ -101,11 +102,12 @@ function ListingFilterPanel({ mobile, draft, setDraft, onApply, onReset, brands,
             <label key={c.id} className="flex items-center gap-2 py-1.5 cursor-pointer min-h-[36px]">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded accent-pink-500"
+                className="w-4 h-4 rounded"
+                style={{ accentColor: colors.primary }}
                 checked={draft.categoryIds.includes(c.id)}
                 onChange={() => setDraft(d => ({ ...d, categoryIds: toggleId(d.categoryIds, c.id) }))}
               />
-              {c.image && <img src={c.image} alt="" className="w-4 h-4 rounded object-contain" loading="lazy" />}
+              {c.image && <img src={c.image} alt="" className="w-4 h-4 rounded object-cover" loading="lazy" />}
               <span className="text-sm" style={{ color: colors.textSecondary }}>{c.name}</span>
             </label>
           ))}
@@ -116,11 +118,12 @@ function ListingFilterPanel({ mobile, draft, setDraft, onApply, onReset, brands,
             <label key={b.id} className="flex items-center gap-2 py-1.5 cursor-pointer min-h-[36px]">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded accent-pink-500"
+                className="w-4 h-4 rounded"
+                style={{ accentColor: colors.primary }}
                 checked={draft.brandIds.includes(b.id)}
                 onChange={() => setDraft(d => ({ ...d, brandIds: toggleId(d.brandIds, b.id) }))}
               />
-              {b.image && <img src={b.image} alt="" className="w-4 h-4 rounded object-contain" loading="lazy" />}
+              {b.image && <img src={b.image} alt="" className="w-4 h-4 rounded object-cover" loading="lazy" />}
               <span className="text-sm" style={{ color: colors.textSecondary }}>{b.name}</span>
             </label>
           ))}
@@ -291,7 +294,7 @@ const ProductListing = () => {
     <WebsiteLayout>
       <div className="max-w-[1280px] mx-auto px-4 py-4">
         <div className="flex items-center gap-1 text-xs mb-4" style={{ color: colors.textMuted }}>
-          <Link to="/" className="transition-colors hover:text-pink-500" style={{ color: colors.primary }}>Home</Link> <ChevronRight size={12} />
+          <Link to="/" className="transition-colors hover:opacity-80" style={{ color: colors.primary }}>Home</Link> <ChevronRight size={12} />
           <span style={{ color: colors.textPrimary }}>{categoryName}</span>
         </div>
 
@@ -321,7 +324,7 @@ const ProductListing = () => {
             <div className="absolute bottom-0 left-0 right-0 max-h-[90vh] rounded-t-2xl overflow-y-auto animate-slide-in-up" style={{ backgroundColor: colors.white }}>
               <div className="sticky top-0 flex items-center justify-between p-4" style={{ backgroundColor: colors.white, borderBottom: `1px solid ${colors.border}` }}>
                 <h3 className="font-semibold">Filters</h3>
-                <button type="button" className="p-2 rounded-xl hover:bg-pink-100 min-h-[44px] min-w-[44px] flex items-center justify-center" onClick={() => setFiltersOpen(false)}><X size={20} strokeWidth={1.5} /></button>
+                <button type="button" className="p-2 rounded-xl storefront-hover-surface min-h-[44px] min-w-[44px] flex items-center justify-center" onClick={() => setFiltersOpen(false)}><X size={20} strokeWidth={1.5} /></button>
               </div>
               <div className="p-4">
                 <ListingFilterPanel

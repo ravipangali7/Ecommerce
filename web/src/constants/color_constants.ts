@@ -1,56 +1,22 @@
-/** Cosmetic pink theme — keep in sync with `src/index.css` `:root` variables. */
-const COLOR_CONSTANTS = {
-  primary: "#EC4899",
-  primaryHover: "#DB2777",
-  primaryLight: "#FDF2F8",
-  primaryDark: "#9D174D",
-  secondary: "#831843",
-  secondaryLight: "#9D174D",
-  accent: "#F472B6",
-  accentLight: "#FCE7F3",
-  white: "#FFFFFF",
-  gray50: "#FFF5F7",
-  gray100: "#FDF2F8",
-  gray200: "#FCE7F3",
-  gray300: "#FBCFE8",
-  gray400: "#F9A8D4",
-  gray500: "#D16B8A",
-  gray600: "#BE185D",
-  gray700: "#9D174D",
-  gray800: "#831843",
-  gray900: "#500724",
-  black: "#3B051F",
-  success: "#16A34A",
-  successLight: "#DCFCE7",
-  freeGiftBannerGradient: "linear-gradient(90deg, #F9A8D4, #DB2777)",
-  warning: "#D97706",
-  warningLight: "#FEF3C7",
-  error: "#DC2626",
-  errorLight: "#FEE2E2",
-  info: "#EC4899",
-  infoLight: "#FDF2F8",
-  bgPage: "#FFF5F7",
-  bgCard: "#FFFFFF",
-  bgAdminPage: "#FDF2F8",
-  bgAdminSidebar: "#831843",
-  bgAdminHeader: "#FFFBFC",
-  textPrimary: "#500724",
-  textSecondary: "#9D174D",
-  textMuted: "#D16B8A",
-  textInverse: "#FFFFFF",
-  textLink: "#DB2777",
-  border: "#FBCFE8",
-  borderFocus: "#EC4899",
-  overlay: "rgba(59, 5, 31, 0.45)",
-  overlayLight: "rgba(236, 72, 153, 0.12)",
-  mobileBottomBar: "#FFFBFC",
-  mobileNavActive: "#EC4899",
-  mobileNavInactive: "#F9A8D4",
-} as const;
+import { getActiveStorefrontTheme, getThemePalette } from "@/lib/storefrontTheme";
+import { COLOR_KEYS, type ColorKey } from "@/constants/theme_constants";
 
-export type ColorKey = keyof typeof COLOR_CONSTANTS;
+/** Active theme palette (base before runtime color_json overrides). */
+function getActivePalette() {
+  return getThemePalette(getActiveStorefrontTheme());
+}
 
-export const COLOR_KEYS = Object.keys(COLOR_CONSTANTS) as ColorKey[];
+const COLOR_CONSTANTS = new Proxy({} as ReturnType<typeof getThemePalette>, {
+  get(_target, prop: string) {
+    const palette = getActivePalette();
+    if (prop in palette) {
+      return palette[prop as ColorKey];
+    }
+    return undefined;
+  },
+});
 
+export type { ColorKey };
+export { COLOR_KEYS };
 export { COLOR_CONSTANTS };
 export default COLOR_CONSTANTS;

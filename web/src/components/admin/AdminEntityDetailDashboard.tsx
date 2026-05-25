@@ -396,7 +396,7 @@ export function AdminEntityDetailDashboard({
               </span>
               <span className="break-all min-w-0" style={{ color: colors.textPrimary }}>
                 {f.type === "image" && typeof data[f.key] === "string" && data[f.key] ? (
-                  <img src={String(data[f.key])} alt="" className="max-h-48 rounded-xl" style={{ border: `1px solid ${colors.border}` }} loading="lazy" />
+                  <img src={String(data[f.key])} alt="" className="max-h-48 rounded-xl object-cover" style={{ border: `1px solid ${colors.border}` }} loading="lazy" />
                 ) : f.type === "textarea" ? (
                   <pre
                     className="whitespace-pre-wrap font-sans text-sm leading-relaxed rounded-xl p-3 max-h-64 overflow-y-auto"
